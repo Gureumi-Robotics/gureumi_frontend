@@ -1,13 +1,33 @@
 import { useState, type SubmitEvent } from 'react'
 import styled from '@emotion/styled'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
+import { useNavigate } from 'react-router'
+import { authKeys } from '@/domains/Auth/hooks/authQuery'
+import { postLogin } from '@/domains/Auth/remotes/auth'
 
 export function LoginPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const login = useMutation({
+    mutationFn: postLogin,
+    onSuccess: (user) => queryClient.setQueryData(authKeys.me, user),
+  })
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    console.log('[Login] 제출:', { username, password })
+    setErrorMessage('')
+
+    try {
+      await login.mutateAsync({ username, password })
+      navigate('/', { replace: true })
+    } catch (error) {
+      const detail = isAxiosError(error) ? error.response?.data?.detail : null
+      setErrorMessage(typeof detail === 'string' ? detail : '로그인에 실패했습니다.')
+    }
   }
 
   return (
@@ -40,7 +60,11 @@ export function LoginPage() {
           />
         </Field>
 
-        <SubmitButton type='submit'>로그인</SubmitButton>
+        {errorMessage && <ErrorText role='alert'>{errorMessage}</ErrorText>}
+
+        <SubmitButton type='submit' disabled={login.isPending}>
+          {login.isPending ? '로그인 중...' : '로그인'}
+        </SubmitButton>
       </Form>
     </Screen>
   )
@@ -83,6 +107,12 @@ const Input = styled.input`
   font-size: 16px;
 `
 
+const ErrorText = styled.p`
+  margin: 0;
+  color: #e5484d;
+  font-size: 14px;
+`
+
 const SubmitButton = styled.button`
   height: 48px;
   margin-top: 8px;
@@ -91,4 +121,9 @@ const SubmitButton = styled.button`
   background: #242b34;
   color: white;
   cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
 `
