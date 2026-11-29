@@ -1,56 +1,63 @@
-import { useEffect, useState } from 'react';
-import styled from '@emotion/styled';
-import { RemoteControl } from '@/domains/Robot/components/RemoteControl';
+import { useEffect, useState } from 'react'
+import styled from '@emotion/styled'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { authKeys } from '@/domains/Auth/hooks/authQuery'
+import { postLogout } from '@/domains/Auth/remotes/auth'
+import { RemoteControl } from '@/domains/Robot/components/RemoteControl'
 import {
   connectRobotStatusSocket,
   type ConnectionStatus,
   type JetsonStatus,
-} from '@/domains/Robot/remotes/robotStatusSocket';
+} from '@/domains/Robot/remotes/robotStatusSocket'
 
 const connectionLabels: Record<ConnectionStatus, string> = {
   connecting: '연결 중',
   connected: '연결됨',
   reconnecting: '연결 끊김 - 3초 간격으로 재연결 시도 중',
-};
+}
 
 export function RobotControlPage() {
-  const [connectionStatus, setConnectionStatus] =
-    useState<ConnectionStatus>('connecting');
-  const [jetsonStatus, setJetsonStatus] = useState<JetsonStatus | null>(null);
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('connecting')
+  const [jetsonStatus, setJetsonStatus] = useState<JetsonStatus | null>(null)
+  const queryClient = useQueryClient()
+  const logout = useMutation({
+    mutationFn: postLogout,
+    onSuccess: () => queryClient.setQueryData(authKeys.me, null),
+  })
 
   useEffect(
     () =>
       connectRobotStatusSocket(setJetsonStatus, (status) => {
-        setConnectionStatus(status);
-        if (status !== 'connected') setJetsonStatus(null);
+        setConnectionStatus(status)
+        if (status !== 'connected') setJetsonStatus(null)
       }),
     [],
-  );
+  )
 
-  let signalText = '상태 확인 불가';
+  let signalText = '상태 확인 불가'
   if (connectionStatus === 'connected') {
-    signalText =
-      jetsonStatus === null
-        ? '확인 중'
-        : jetsonStatus === 1
-          ? '수신'
-          : '미수신';
+    signalText = jetsonStatus === null ? '확인 중' : jetsonStatus === 1 ? '수신' : '미수신'
   }
 
   return (
     <Screen>
-      <Panel>
-        <Title>호기 관제</Title>
-        <div role="status">
-          <StatusText>
-            서버 연결: {connectionLabels[connectionStatus]}
-          </StatusText>
-          <StatusText>Jetson 신호: {signalText}</StatusText>
-        </div>
-        <RemoteControl />
-      </Panel>
+      <Layout>
+        <TopBar>
+          <LogoutButton type='button' disabled={logout.isPending} onClick={() => logout.mutate()}>
+            로그아웃
+          </LogoutButton>
+        </TopBar>
+        <Panel>
+          <Title>호기 관제</Title>
+          <div role='status'>
+            <StatusText>서버 연결: {connectionLabels[connectionStatus]}</StatusText>
+            <StatusText>Jetson 신호: {signalText}</StatusText>
+          </div>
+          <RemoteControl />
+        </Panel>
+      </Layout>
     </Screen>
-  );
+  )
 }
 
 const Screen = styled.main`
@@ -58,11 +65,21 @@ const Screen = styled.main`
   display: grid;
   place-items: center;
   padding: 24px;
-`;
+`
 
-const Panel = styled.div`
+const Layout = styled.div`
   width: 100%;
   max-width: 400px;
+`
+
+// 관제 패널 바깥 위쪽, 오른쪽 정렬
+const TopBar = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+`
+
+const Panel = styled.div`
   padding: 28px;
   border: 1px solid #e0e4e9;
   border-radius: 12px;
@@ -71,14 +88,22 @@ const Panel = styled.div`
   @media (max-width: 360px) {
     padding: 16px;
   }
-`;
+`
 
 const Title = styled.h1`
   margin: 0 0 24px;
   font-size: 22px;
-`;
+`
+
+const LogoutButton = styled.button`
+  padding: 6px 12px;
+  border: 1px solid #d5dae1;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+`
 
 const StatusText = styled.p`
   margin: 16px 0;
   line-height: 1.6;
-`;
+`
