@@ -1,50 +1,102 @@
-import styled from '@emotion/styled';
-import { useRobotControl } from '@/domains/Robot/hooks/useRobotControl';
+import { useRef } from "react";
+import styled from "@emotion/styled";
+import { useRobotControl } from "@/domains/Robot/hooks/useRobotControl";
+import type { MovementCommand } from "@/domains/Robot/remotes/robotCommandSocket";
 
 type Control = {
   id: string;
   label: string;
-  disabled: boolean;
-  onClick?: () => void;
+  command?: MovementCommand;
+};
+
+const controls: Control[] = [
+  { id: "forward-left", label: "전진 좌회전", command: "forward_left" },
+  { id: "forward", label: "전진", command: "forward" },
+  { id: "forward-right", label: "전진 우회전", command: "forward_right" },
+  { id: "empty-left", label: "-" },
+  { id: "stop", label: "정지" },
+  { id: "empty-right", label: "-" },
+  { id: "backward-left", label: "후진 좌회전", command: "backward_left" },
+  { id: "backward", label: "후진", command: "backward" },
+  { id: "backward-right", label: "후진 우회전", command: "backward_right" },
+];
+
+type HeldInput = {
+  command: MovementCommand;
+  pointerId: number;
 };
 
 export function RemoteControl() {
-  const { connectionStatus, isSending, start, stop } = useRobotControl();
+  const { connectionStatus, activeCommand, start, stop } = useRobotControl();
+  const heldInput = useRef<HeldInput | null>(null);
+  const activeLabel = controls.find(
+    (control) => control.command === activeCommand,
+  )?.label;
 
-  // 현재는 전진, 중지 기능만 활성화
-  const controls: Control[] = [
-    { id: 'forward-left', label: '전진 좌회전', disabled: true },
-    {
-      id: 'forward',
-      label: '전진',
-      disabled: connectionStatus !== 'connected',
-      onClick: start,
-    },
-    { id: 'forward-right', label: '전진 우회전', disabled: true },
-    { id: 'empty-left', label: '-', disabled: true },
-    { id: 'stop', label: '정지', disabled: false, onClick: stop },
-    { id: 'empty-right', label: '-', disabled: true },
-    { id: 'backward-left', label: '후진 좌회전', disabled: true },
-    { id: 'backward', label: '후진', disabled: true },
-    { id: 'backward-right', label: '후진 우회전', disabled: true },
-  ];
+  function release(command: MovementCommand, pointerId?: number) {
+    if (heldInput.current?.command !== command) {
+      return;
+    }
+    if (pointerId !== undefined && heldInput.current.pointerId !== pointerId) {
+      return;
+    }
+    heldInput.current = null;
+    stop();
+  }
 
   return (
     <>
       <StatusText role="status">
-        {isSending ? '전진 명령 전송 중' : '명령 전송 중지'}
+        {activeCommand ? `${activeLabel} 명령 전송 중` : "명령 전송 중지"}
       </StatusText>
       <Grid role="group" aria-label="로봇 원격 조작">
-        {controls.map((control) => (
+        {controls.map(({ id, label, command }) => (
           <ControlButton
-            key={control.id}
+            key={id}
             type="button"
-            disabled={control.disabled}
-            onClick={control.onClick}
-            aria-pressed={control.id === 'forward' ? isSending : undefined}
-            $isStop={control.id === 'stop'}
+            disabled={
+              id !== "stop" && (!command || connectionStatus !== "connected")
+            }
+            onPointerDown={(event) => {
+              if (!command || !event.isPrimary || event.button !== 0) {
+                return;
+              }
+              event.currentTarget.setPointerCapture(event.pointerId);
+              heldInput.current = { command, pointerId: event.pointerId };
+              start(command);
+            }}
+            onPointerMove={(event) => {
+              if (
+                command &&
+                event.pointerType === "mouse" &&
+                (event.buttons & 1) === 0
+              ) {
+                release(command, event.pointerId);
+              }
+            }}
+            onPointerUp={(event) =>
+              command && release(command, event.pointerId)
+            }
+            onPointerCancel={(event) =>
+              command && release(command, event.pointerId)
+            }
+            onLostPointerCapture={(event) =>
+              command && release(command, event.pointerId)
+            }
+            onBlur={() => command && release(command)}
+            onContextMenu={(event) => command && event.preventDefault()}
+            onClick={
+              id === "stop"
+                ? () => {
+                    heldInput.current = null;
+                    stop();
+                  }
+                : undefined
+            }
+            aria-pressed={command ? activeCommand === command : undefined}
+            $isStop={id === "stop"}
           >
-            <span>{control.label}</span>
+            <span>{label}</span>
           </ControlButton>
         ))}
       </Grid>
@@ -72,11 +124,18 @@ const ControlButton = styled.button<{ $isStop: boolean }>`
   padding: 6px;
   border: 1px solid #aeb7c2;
   border-radius: 3px;
-  background: ${({ $isStop }) => ($isStop ? '#e0e4e9' : '#fff')};
+  background: ${({ $isStop }) => ($isStop ? "#e0e4e9" : "#fff")};
   color: #242f3c;
   font-size: clamp(10px, 3vw, 13px);
   font-weight: 600;
   cursor: pointer;
+  touch-action: none;
+  user-select: none;
+
+  &[aria-pressed="true"] {
+    background: #dbe7ff;
+    border-color: #4265b0;
+  }
 
   &:disabled {
     border-color: #d7dde4;
@@ -86,7 +145,7 @@ const ControlButton = styled.button<{ $isStop: boolean }>`
   }
 
   &:hover:enabled {
-    background: ${({ $isStop }) => ($isStop ? '#d2d8df' : '#f0f3f6')};
+    background: ${({ $isStop }) => ($isStop ? "#d2d8df" : "#f0f3f6")};
   }
 
   &:active:enabled {

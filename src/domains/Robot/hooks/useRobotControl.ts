@@ -3,6 +3,7 @@ import { ROBOT_SOCKET_BASE_URL } from '@/domains/Robot/constants/socket';
 import {
   connectRobotCommandSocket,
   type CommandConnectionStatus,
+  type MovementCommand,
 } from '@/domains/Robot/remotes/robotCommandSocket';
 
 export function useRobotControl() {
@@ -11,18 +12,20 @@ export function useRobotControl() {
   > | null>(null);
   const [connectionStatus, setConnectionStatus] =
     useState<CommandConnectionStatus>('connecting');
-  const [isSending, setIsSending] = useState(false);
+  const [activeCommand, setActiveCommand] = useState<MovementCommand | null>(null);
 
   useEffect(() => {
     const connection = connectRobotCommandSocket(
       `${ROBOT_SOCKET_BASE_URL}/ws/robot-command`,
       setConnectionStatus,
-      setIsSending,
+      setActiveCommand,
     );
     controller.current = connection;
 
     function stopWhenHidden() {
-      if (document.visibilityState === 'hidden') connection.stop();
+      if (document.visibilityState === 'hidden') {
+        connection.stop();
+      }
     }
 
     window.addEventListener('blur', connection.stop);
@@ -40,8 +43,8 @@ export function useRobotControl() {
 
   return {
     connectionStatus,
-    isSending,
-    start: () => controller.current?.start(),
+    activeCommand,
+    start: (command: MovementCommand) => controller.current?.start(command),
     stop: () => controller.current?.stop(),
   };
 }
