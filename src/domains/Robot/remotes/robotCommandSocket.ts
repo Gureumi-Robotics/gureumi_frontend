@@ -2,11 +2,16 @@ export type CommandConnectionStatus =
   | 'connecting'
   | 'connected'
   | 'reconnecting';
-export type MotorCommand = { type: 'motor_command'; command: 'forward' | 'stop' };
-
-const FORWARD_COMMAND: MotorCommand = {
-  type: 'motor_command',
-  command: 'forward',
+export type MovementCommand =
+  | 'forward'
+  | 'forward_left'
+  | 'forward_right'
+  | 'backward'
+  | 'backward_left'
+  | 'backward_right';
+export type MotorCommand = {
+  type: 'motor_command';
+  command: MovementCommand | 'stop';
 };
 const STOP_COMMAND: MotorCommand = {
   type: 'motor_command',
@@ -18,7 +23,7 @@ const RECONNECT_DELAY_MS = 3000;
 export function connectRobotCommandSocket(
   url: string,
   onConnectionChange: (status: CommandConnectionStatus) => void,
-  onMovingChange: (sending: boolean) => void,
+  onMovingChange: (command: MovementCommand | null) => void,
 ) {
   let socket: WebSocket | null = null;
   let commandTimer: ReturnType<typeof setInterval> | null = null;
@@ -30,28 +35,32 @@ export function connectRobotCommandSocket(
       clearInterval(commandTimer);
       commandTimer = null;
     }
-    onMovingChange(false);
+    onMovingChange(null);
   }
 
   function stop() {
     stopSending();
-    if (disposed || socket?.readyState !== WebSocket.OPEN) return;
+    if (disposed || socket?.readyState !== WebSocket.OPEN) {
+      return;
+    }
 
     try {
       socket.send(JSON.stringify(STOP_COMMAND));
     } catch {
-      // 전송에 실패해도 전진 반복 전송은 중단된 상태를 유지합니다.
+      // 전송에 실패해도 이동 명령 반복 전송은 중단된 상태를 유지합니다.
     }
   }
 
-  function sendForward(): boolean {
+  function sendMovement(command: MovementCommand): boolean {
     // 밀린 명령을 쌓지 않고 재조작을 기다립니다.
     if (socket?.readyState !== WebSocket.OPEN || socket.bufferedAmount > 0) {
       stopSending();
       return false;
     }
     try {
-      socket.send(JSON.stringify(FORWARD_COMMAND));
+      socket.send(
+        JSON.stringify({ type: 'motor_command', command } satisfies MotorCommand),
+      );
       return true;
     } catch {
       stopSending();
@@ -59,14 +68,22 @@ export function connectRobotCommandSocket(
     }
   }
 
-  function start() {
-    if (disposed || commandTimer !== null || !sendForward()) return;
-    commandTimer = setInterval(sendForward, COMMAND_INTERVAL_MS);
-    onMovingChange(true);
+  function start(command: MovementCommand) {
+    if (disposed) {
+      return;
+    }
+    stopSending();
+    if (!sendMovement(command)) {
+      return;
+    }
+    commandTimer = setInterval(() => sendMovement(command), COMMAND_INTERVAL_MS);
+    onMovingChange(command);
   }
 
   function connect() {
-    if (disposed) return;
+    if (disposed) {
+      return;
+    }
     const currentSocket = new WebSocket(url);
     socket = currentSocket;
 
@@ -74,7 +91,9 @@ export function connectRobotCommandSocket(
     currentSocket.onerror = stopSending;
     currentSocket.onclose = () => {
       stopSending();
-      if (disposed) return;
+      if (disposed) {
+        return;
+      }
       onConnectionChange('reconnecting');
       reconnectTimer = setTimeout(connect, RECONNECT_DELAY_MS);
     };
@@ -88,7 +107,9 @@ export function connectRobotCommandSocket(
     disconnect() {
       disposed = true;
       stopSending();
-      if (reconnectTimer !== null) clearTimeout(reconnectTimer);
+      if (reconnectTimer !== null) {
+        clearTimeout(reconnectTimer);
+      }
       if (socket !== null) {
         socket.onopen = null;
         socket.onerror = null;
