@@ -47,7 +47,11 @@ export function RemoteControl() {
   return (
     <>
       <StatusText role="status">
-        {activeCommand ? `${activeLabel} 명령 전송 중` : "명령 전송 중지"}
+        {connectionStatus === "unauthorized"
+          ? "로그인이 필요합니다"
+          : activeCommand
+            ? `${activeLabel} 명령 전송 중`
+            : "명령 전송 중지"}
       </StatusText>
       <Grid role="group" aria-label="로봇 원격 조작">
         {controls.map(({ id, label, command }) => (

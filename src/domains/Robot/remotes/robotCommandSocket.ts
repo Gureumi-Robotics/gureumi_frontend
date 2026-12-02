@@ -1,7 +1,8 @@
 export type CommandConnectionStatus =
   | 'connecting'
   | 'connected'
-  | 'reconnecting';
+  | 'reconnecting'
+  | 'unauthorized';
 export type MovementCommand =
   | 'forward'
   | 'forward_left'
@@ -19,6 +20,7 @@ const STOP_COMMAND: MotorCommand = {
 };
 const COMMAND_INTERVAL_MS = 100;
 const RECONNECT_DELAY_MS = 3000;
+const POLICY_VIOLATION = 1008;
 
 export function connectRobotCommandSocket(
   url: string,
@@ -89,9 +91,13 @@ export function connectRobotCommandSocket(
 
     currentSocket.onopen = () => onConnectionChange('connected');
     currentSocket.onerror = stopSending;
-    currentSocket.onclose = () => {
+    currentSocket.onclose = (event) => {
       stopSending();
       if (disposed) {
+        return;
+      }
+      if (event.code === POLICY_VIOLATION) {
+        onConnectionChange('unauthorized');
         return;
       }
       onConnectionChange('reconnecting');
