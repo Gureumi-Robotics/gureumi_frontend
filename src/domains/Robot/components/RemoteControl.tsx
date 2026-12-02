@@ -28,9 +28,10 @@ type HeldInput = {
 
 interface Props {
   acquireControl: boolean;
+  locked: boolean;
 }
 
-export function RemoteControl({ acquireControl }: Props) {
+export function RemoteControl({ acquireControl, locked }: Props) {
   const { connectionStatus, activeCommand, start, stop } = useRobotControl(acquireControl);
   const heldInput = useRef<HeldInput | null>(null);
   const activeLabel = controls.find(
@@ -63,7 +64,8 @@ export function RemoteControl({ acquireControl }: Props) {
             key={id}
             type="button"
             disabled={
-              id !== "stop" && (!command || connectionStatus !== "connected")
+              locked ||
+              (id !== "stop" && (!command || connectionStatus !== "connected"))
             }
             onPointerDown={(event) => {
               if (!command || !event.isPrimary || event.button !== 0) {

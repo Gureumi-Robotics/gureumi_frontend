@@ -69,7 +69,10 @@ export function RobotControlPage() {
               stale={connectionStatus === 'reconnecting'}
             />
           </div>
-          <RemoteControl acquireControl={serverOwner !== null && serverOwner !== 'other'} />
+          <RemoteControl
+            acquireControl={serverOwner !== null && serverOwner !== 'other'}
+            locked={!holdingControl}
+          />
         </Panel>
       </Layout>
     </Screen>
