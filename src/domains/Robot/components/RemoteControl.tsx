@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import styled from "@emotion/styled";
-import { useRobotControl } from "@/domains/Robot/hooks/useRobotControl";
+import type { useRobotControl } from "@/domains/Robot/hooks/useRobotControl";
 import type { MovementCommand } from "@/domains/Robot/remotes/robotCommandSocket";
 
 type Control = {
@@ -27,12 +27,12 @@ type HeldInput = {
 };
 
 interface Props {
-  acquireControl: boolean;
+  control: ReturnType<typeof useRobotControl>;
   locked: boolean;
 }
 
-export function RemoteControl({ acquireControl, locked }: Props) {
-  const { connectionStatus, activeCommand, start, stop } = useRobotControl(acquireControl);
+export function RemoteControl({ control, locked }: Props) {
+  const { connectionStatus, activeCommand, start, stop } = control;
   const heldInput = useRef<HeldInput | null>(null);
   const activeLabel = controls.find(
     (control) => control.command === activeCommand,

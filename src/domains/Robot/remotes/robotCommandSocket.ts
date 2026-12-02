@@ -14,6 +14,7 @@ export type MotorCommand = {
   type: 'motor_command';
   command: MovementCommand | 'stop';
 };
+export type SwitchableMode = 'manual' | 'auto';
 const STOP_COMMAND: MotorCommand = {
   type: 'motor_command',
   command: 'stop',
@@ -110,6 +111,12 @@ export function connectRobotCommandSocket(
   return {
     start,
     stop,
+    sendMode(mode: SwitchableMode) {
+      if (socket?.readyState !== WebSocket.OPEN) {
+        return;
+      }
+      socket.send(JSON.stringify({ type: 'mode_command', mode }));
+    },
     disconnect() {
       disposed = true;
       stopSending();

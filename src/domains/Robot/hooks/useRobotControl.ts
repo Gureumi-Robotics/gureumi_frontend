@@ -4,6 +4,7 @@ import {
   connectRobotCommandSocket,
   type CommandConnectionStatus,
   type MovementCommand,
+  type SwitchableMode,
 } from '@/domains/Robot/remotes/robotCommandSocket';
 
 export function useRobotControl(enabled: boolean) {
@@ -48,5 +49,6 @@ export function useRobotControl(enabled: boolean) {
     activeCommand,
     start: (command: MovementCommand) => controller.current?.start(command),
     stop: () => controller.current?.stop(),
+    sendMode: (mode: SwitchableMode) => controller.current?.sendMode(mode),
   };
 }

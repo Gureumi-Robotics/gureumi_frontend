@@ -3,8 +3,10 @@ import styled from '@emotion/styled'
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { authKeys, authQuery } from '@/domains/Auth/hooks/authQuery'
 import { postLogout } from '@/domains/Auth/remotes/auth'
+import { ModeSwitchButton } from '@/domains/Robot/components/ModeSwitchButton'
 import { RemoteControl } from '@/domains/Robot/components/RemoteControl'
 import { RobotStatusText } from '@/domains/Robot/components/RobotStatusText'
+import { useRobotControl } from '@/domains/Robot/hooks/useRobotControl'
 import { getControlOwner, isHoldingControl, type RobotState } from '@/domains/Robot/remotes/robotState'
 import {
   connectRobotStatusSocket,
@@ -44,6 +46,7 @@ export function RobotControlPage() {
   )
 
   const serverOwner = robotState && getControlOwner(robotState.controlHolder, username)
+  const control = useRobotControl(serverOwner !== null && serverOwner !== 'other')
 
   let signalText = '상태 확인 불가'
   if (connectionStatus === 'connected') {
@@ -69,10 +72,12 @@ export function RobotControlPage() {
               stale={connectionStatus === 'reconnecting'}
             />
           </div>
-          <RemoteControl
-            acquireControl={serverOwner !== null && serverOwner !== 'other'}
-            locked={!holdingControl}
+          <ModeSwitchButton
+            mode={robotState?.mode ?? null}
+            disabled={!holdingControl || control.connectionStatus !== 'connected'}
+            onSwitch={control.sendMode}
           />
+          <RemoteControl control={control} locked={!holdingControl} />
         </Panel>
       </Layout>
     </Screen>
