@@ -1,0 +1,25 @@
+export type RobotMode = 'manual' | 'switching' | 'auto';
+
+export interface RobotState {
+  mode: RobotMode;
+  controlHolder: string | null;
+}
+
+export type ControlOwner = 'me' | 'other' | 'none';
+
+const ROBOT_MODES: readonly string[] = ['manual', 'switching', 'auto'];
+
+export function parseRobotState(data: unknown): RobotState | null {
+  if (typeof data !== 'object' || data === null) return null;
+  const { mode, control_holder } = data as Record<string, unknown>;
+
+  if (typeof mode !== 'string' || !ROBOT_MODES.includes(mode)) return null;
+  if (control_holder !== null && typeof control_holder !== 'string') return null;
+
+  return { mode: mode as RobotMode, controlHolder: control_holder };
+}
+
+export function getControlOwner(controlHolder: string | null, myUsername: string | undefined): ControlOwner {
+  if (controlHolder === null) return 'none';
+  return controlHolder === myUsername ? 'me' : 'other';
+}
