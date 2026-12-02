@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getControlOwner, parseRobotState } from '../src/domains/Robot/remotes/robotState.ts';
+import { getControlOwner, isHoldingControl, parseRobotState } from '../src/domains/Robot/remotes/robotState.ts';
 
 test('mode와 control_holder를 읽는다', () => {
   assert.deepEqual(
@@ -33,4 +33,11 @@ test('조작 권한은 나 / 다른 사람 / 없음으로 나뉜다', () => {
   assert.equal(getControlOwner('sumin', 'jisoo'), 'other');
   assert.equal(getControlOwner(null, 'jisoo'), 'none');
   assert.equal(getControlOwner('sumin', undefined), 'other');
+});
+
+test('조작권은 내 이름이면 잡고, 다른 사람이면 놓치고, 없음이면 이전 상태를 유지한다', () => {
+  assert.equal(isHoldingControl(false, 'jisoo', 'jisoo'), true);
+  assert.equal(isHoldingControl(true, 'sumin', 'jisoo'), false);
+  assert.equal(isHoldingControl(true, null, 'jisoo'), true);
+  assert.equal(isHoldingControl(false, null, 'jisoo'), false);
 });

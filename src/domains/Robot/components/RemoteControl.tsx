@@ -26,8 +26,12 @@ type HeldInput = {
   pointerId: number;
 };
 
-export function RemoteControl() {
-  const { connectionStatus, activeCommand, start, stop } = useRobotControl();
+interface Props {
+  acquireControl: boolean;
+}
+
+export function RemoteControl({ acquireControl }: Props) {
+  const { connectionStatus, activeCommand, start, stop } = useRobotControl(acquireControl);
   const heldInput = useRef<HeldInput | null>(null);
   const activeLabel = controls.find(
     (control) => control.command === activeCommand,

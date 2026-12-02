@@ -5,7 +5,7 @@ import { authKeys, authQuery } from '@/domains/Auth/hooks/authQuery'
 import { postLogout } from '@/domains/Auth/remotes/auth'
 import { RemoteControl } from '@/domains/Robot/components/RemoteControl'
 import { RobotStatusText } from '@/domains/Robot/components/RobotStatusText'
-import { getControlOwner, type RobotState } from '@/domains/Robot/remotes/robotState'
+import { getControlOwner, isHoldingControl, type RobotState } from '@/domains/Robot/remotes/robotState'
 import {
   connectRobotStatusSocket,
   type ConnectionStatus,
@@ -22,7 +22,9 @@ export function RobotControlPage() {
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('connecting')
   const [jetsonStatus, setJetsonStatus] = useState<JetsonStatus | null>(null)
   const [robotState, setRobotState] = useState<RobotState | null>(null)
+  const [holdingControl, setHoldingControl] = useState(false)
   const { data: user } = useSuspenseQuery(authQuery.me())
+  const username = user?.username
   const queryClient = useQueryClient()
   const logout = useMutation({
     mutationFn: postLogout,
@@ -34,9 +36,14 @@ export function RobotControlPage() {
       connectRobotStatusSocket(setJetsonStatus, (status) => {
         setConnectionStatus(status)
         if (status !== 'connected') setJetsonStatus(null)
-      }, setRobotState),
-    [],
+      }, (state) => {
+        setRobotState(state)
+        setHoldingControl((wasHolding) => isHoldingControl(wasHolding, state.controlHolder, username))
+      }),
+    [username],
   )
+
+  const serverOwner = robotState && getControlOwner(robotState.controlHolder, username)
 
   let signalText = '상태 확인 불가'
   if (connectionStatus === 'connected') {
@@ -58,11 +65,11 @@ export function RobotControlPage() {
             <StatusText>Jetson 신호: {signalText}</StatusText>
             <RobotStatusText
               state={robotState}
-              controlOwner={robotState && getControlOwner(robotState.controlHolder, user?.username)}
+              controlOwner={holdingControl ? 'me' : serverOwner}
               stale={connectionStatus === 'reconnecting'}
             />
           </div>
-          <RemoteControl />
+          <RemoteControl acquireControl={serverOwner !== null && serverOwner !== 'other'} />
         </Panel>
       </Layout>
     </Screen>

@@ -6,7 +6,7 @@ import {
   type MovementCommand,
 } from '@/domains/Robot/remotes/robotCommandSocket';
 
-export function useRobotControl() {
+export function useRobotControl(enabled: boolean) {
   const controller = useRef<ReturnType<
     typeof connectRobotCommandSocket
   > | null>(null);
@@ -15,6 +15,8 @@ export function useRobotControl() {
   const [activeCommand, setActiveCommand] = useState<MovementCommand | null>(null);
 
   useEffect(() => {
+    if (!enabled) return;
+
     const connection = connectRobotCommandSocket(
       `${ROBOT_SOCKET_BASE_URL}/ws/robot-command`,
       setConnectionStatus,
@@ -39,7 +41,7 @@ export function useRobotControl() {
       controller.current = null;
       connection.disconnect();
     };
-  }, []);
+  }, [enabled]);
 
   return {
     connectionStatus,

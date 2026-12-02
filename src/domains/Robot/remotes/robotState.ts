@@ -23,3 +23,9 @@ export function getControlOwner(controlHolder: string | null, myUsername: string
   if (controlHolder === null) return 'none';
   return controlHolder === myUsername ? 'me' : 'other';
 }
+
+export function isHoldingControl(wasHolding: boolean, controlHolder: string | null, myUsername: string | undefined): boolean {
+  const owner = getControlOwner(controlHolder, myUsername);
+  if (owner === 'none') return wasHolding;
+  return owner === 'me';
+}
