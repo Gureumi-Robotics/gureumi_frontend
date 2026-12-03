@@ -59,7 +59,7 @@ test('reconnection never resumes movement automatically', (t) => {
   const { controller, socket, sockets, statuses } = setup(t);
   controller.start('backward');
   socket.readyState = 3;
-  socket.onclose();
+  socket.onclose({ code: 1006 });
   t.mock.timers.tick(3000);
   assert.equal(sockets.length, 2);
   sockets[1].onopen();
@@ -67,6 +67,14 @@ test('reconnection never resumes movement automatically', (t) => {
   assert.deepEqual(socket.messages, ['backward']);
   assert.deepEqual(sockets[1].messages, []);
   assert.deepEqual(statuses, ['reconnecting', 'connected']);
+});
+
+test('closing with 1008 reports unauthorized and stops reconnecting', (t) => {
+  const { socket, sockets, statuses } = setup(t);
+  socket.onclose({ code: 1008 });
+  t.mock.timers.tick(10000);
+  assert.equal(sockets.length, 1);
+  assert.deepEqual(statuses, ['unauthorized']);
 });
 
 test('send errors and disconnect both clear repeating commands', (t) => {

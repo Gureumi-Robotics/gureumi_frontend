@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import styled from '@emotion/styled'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { authKeys } from '@/domains/Auth/hooks/authQuery'
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { authKeys, authQuery } from '@/domains/Auth/hooks/authQuery'
 import { postLogout } from '@/domains/Auth/remotes/auth'
+import { ModeSwitchButton } from '@/domains/Robot/components/ModeSwitchButton'
 import { RemoteControl } from '@/domains/Robot/components/RemoteControl'
+import { RobotStatusText } from '@/domains/Robot/components/RobotStatusText'
+import { useRobotControl } from '@/domains/Robot/hooks/useRobotControl'
+import { getControlOwner, isHoldingControl, type RobotState } from '@/domains/Robot/remotes/robotState'
 import {
   connectRobotStatusSocket,
   type ConnectionStatus,
@@ -19,6 +23,10 @@ const connectionLabels: Record<ConnectionStatus, string> = {
 export function RobotControlPage() {
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('connecting')
   const [jetsonStatus, setJetsonStatus] = useState<JetsonStatus | null>(null)
+  const [robotState, setRobotState] = useState<RobotState | null>(null)
+  const [holdingControl, setHoldingControl] = useState(false)
+  const { data: user } = useSuspenseQuery(authQuery.me())
+  const username = user?.username
   const queryClient = useQueryClient()
   const logout = useMutation({
     mutationFn: postLogout,
@@ -30,9 +38,15 @@ export function RobotControlPage() {
       connectRobotStatusSocket(setJetsonStatus, (status) => {
         setConnectionStatus(status)
         if (status !== 'connected') setJetsonStatus(null)
+      }, (state) => {
+        setRobotState(state)
+        setHoldingControl((wasHolding) => isHoldingControl(wasHolding, state.controlHolder, username))
       }),
-    [],
+    [username],
   )
+
+  const serverOwner = robotState && getControlOwner(robotState.controlHolder, username)
+  const control = useRobotControl(serverOwner !== null && serverOwner !== 'other')
 
   let signalText = '상태 확인 불가'
   if (connectionStatus === 'connected') {
@@ -52,8 +66,18 @@ export function RobotControlPage() {
           <div role='status'>
             <StatusText>서버 연결: {connectionLabels[connectionStatus]}</StatusText>
             <StatusText>Jetson 신호: {signalText}</StatusText>
+            <RobotStatusText
+              state={robotState}
+              controlOwner={holdingControl ? 'me' : serverOwner}
+              stale={connectionStatus === 'reconnecting'}
+            />
           </div>
-          <RemoteControl />
+          <ModeSwitchButton
+            mode={robotState?.mode ?? null}
+            disabled={!holdingControl || control.connectionStatus !== 'connected'}
+            onSwitch={control.sendMode}
+          />
+          <RemoteControl control={control} locked={!holdingControl} />
         </Panel>
       </Layout>
     </Screen>

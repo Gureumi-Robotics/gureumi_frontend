@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import styled from "@emotion/styled";
-import { useRobotControl } from "@/domains/Robot/hooks/useRobotControl";
+import type { useRobotControl } from "@/domains/Robot/hooks/useRobotControl";
 import type { MovementCommand } from "@/domains/Robot/remotes/robotCommandSocket";
 
 type Control = {
@@ -26,8 +26,13 @@ type HeldInput = {
   pointerId: number;
 };
 
-export function RemoteControl() {
-  const { connectionStatus, activeCommand, start, stop } = useRobotControl();
+interface Props {
+  control: ReturnType<typeof useRobotControl>;
+  locked: boolean;
+}
+
+export function RemoteControl({ control, locked }: Props) {
+  const { connectionStatus, activeCommand, start, stop } = control;
   const heldInput = useRef<HeldInput | null>(null);
   const activeLabel = controls.find(
     (control) => control.command === activeCommand,
@@ -47,7 +52,11 @@ export function RemoteControl() {
   return (
     <>
       <StatusText role="status">
-        {activeCommand ? `${activeLabel} 명령 전송 중` : "명령 전송 중지"}
+        {connectionStatus === "unauthorized"
+          ? "로그인이 필요합니다"
+          : activeCommand
+            ? `${activeLabel} 명령 전송 중`
+            : "명령 전송 중지"}
       </StatusText>
       <Grid role="group" aria-label="로봇 원격 조작">
         {controls.map(({ id, label, command }) => (
@@ -55,7 +64,8 @@ export function RemoteControl() {
             key={id}
             type="button"
             disabled={
-              id !== "stop" && (!command || connectionStatus !== "connected")
+              locked ||
+              (id !== "stop" && (!command || connectionStatus !== "connected"))
             }
             onPointerDown={(event) => {
               if (!command || !event.isPrimary || event.button !== 0) {
