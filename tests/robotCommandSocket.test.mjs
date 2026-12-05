@@ -10,19 +10,36 @@ function setup(t) {
     readyState = 1;
     bufferedAmount = 0;
     messages = [];
-    constructor() { sockets.push(this); }
-    send(message) { this.messages.push(JSON.parse(message).command); }
-    close() { this.readyState = 3; }
+    constructor() {
+      sockets.push(this);
+    }
+    send(message) {
+      this.messages.push(JSON.parse(message).command);
+    }
+    close() {
+      this.readyState = 3;
+    }
   }
   t.mock.property(globalThis, 'WebSocket', FakeSocket);
   const movement = [];
   const statuses = [];
-  const controller = connectRobotCommandSocket('ws://test', (s) => statuses.push(s), (c) => movement.push(c));
+  const controller = connectRobotCommandSocket(
+    'ws://test',
+    (s) => statuses.push(s),
+    (c) => movement.push(c),
+  );
   t.after(() => controller.disconnect());
   return { controller, sockets, movement, statuses, socket: sockets[0] };
 }
 
-for (const command of ['forward', 'forward_left', 'forward_right', 'backward', 'backward_left', 'backward_right']) {
+for (const command of [
+  'forward',
+  'forward_left',
+  'forward_right',
+  'backward',
+  'backward_left',
+  'backward_right',
+]) {
   test(`${command}: sends while held and stops after release`, (t) => {
     const { controller, socket, movement } = setup(t);
     controller.start(command);
@@ -41,7 +58,13 @@ test('changing direction replaces the previous repeat timer', (t) => {
   t.mock.timers.tick(100);
   controller.start('backward_left');
   t.mock.timers.tick(200);
-  assert.deepEqual(socket.messages, ['forward', 'forward', 'backward_left', 'backward_left', 'backward_left']);
+  assert.deepEqual(socket.messages, [
+    'forward',
+    'forward',
+    'backward_left',
+    'backward_left',
+    'backward_left',
+  ]);
 });
 
 test('backpressure stops repeating until a new press', (t) => {
@@ -80,7 +103,9 @@ test('closing with 1008 reports unauthorized and stops reconnecting', (t) => {
 test('send errors and disconnect both clear repeating commands', (t) => {
   const { controller, socket, movement } = setup(t);
   controller.start('forward');
-  socket.send = () => { throw new Error('closed'); };
+  socket.send = () => {
+    throw new Error('closed');
+  };
   t.mock.timers.tick(100);
   assert.equal(movement.at(-1), null);
   controller.stop();

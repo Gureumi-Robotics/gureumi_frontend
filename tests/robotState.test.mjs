@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getControlOwner, isHoldingControl, parseRobotState } from '../src/domains/Robot/remotes/robotState.ts';
+import {
+  getControlOwner,
+  isHoldingControl,
+  parseRobotState,
+} from '../src/domains/Robot/remotes/robotState.ts';
 
 test('mode와 control_holder를 읽는다', () => {
-  assert.deepEqual(
-    parseRobotState({ jetson_status: 1, control_holder: 'jisoo', mode: 'manual' }),
-    { mode: 'manual', controlHolder: 'jisoo' },
-  );
+  assert.deepEqual(parseRobotState({ jetson_status: 1, control_holder: 'jisoo', mode: 'manual' }), {
+    mode: 'manual',
+    controlHolder: 'jisoo',
+  });
 });
 
 test('control_holder가 null이면 아무도 안 쥔 상태', () => {
-  assert.deepEqual(
-    parseRobotState({ jetson_status: 0, control_holder: null, mode: 'switching' }),
-    { mode: 'switching', controlHolder: null },
-  );
+  assert.deepEqual(parseRobotState({ jetson_status: 0, control_holder: null, mode: 'switching' }), {
+    mode: 'switching',
+    controlHolder: null,
+  });
 });
 
 for (const bad of [

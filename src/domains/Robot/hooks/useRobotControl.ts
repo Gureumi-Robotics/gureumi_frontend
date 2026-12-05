@@ -8,11 +8,8 @@ import {
 } from '@/domains/Robot/remotes/robotCommandSocket';
 
 export function useRobotControl(enabled: boolean) {
-  const controller = useRef<ReturnType<
-    typeof connectRobotCommandSocket
-  > | null>(null);
-  const [connectionStatus, setConnectionStatus] =
-    useState<CommandConnectionStatus>('connecting');
+  const controller = useRef<ReturnType<typeof connectRobotCommandSocket> | null>(null);
+  const [connectionStatus, setConnectionStatus] = useState<CommandConnectionStatus>('connecting');
   const [activeCommand, setActiveCommand] = useState<MovementCommand | null>(null);
 
   useEffect(() => {

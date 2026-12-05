@@ -1,7 +1,7 @@
-import { useRef } from "react";
-import styled from "@emotion/styled";
-import type { useRobotControl } from "@/domains/Robot/hooks/useRobotControl";
-import type { MovementCommand } from "@/domains/Robot/remotes/robotCommandSocket";
+import { useRef } from 'react';
+import styled from '@emotion/styled';
+import type { useRobotControl } from '@/domains/Robot/hooks/useRobotControl';
+import type { MovementCommand } from '@/domains/Robot/remotes/robotCommandSocket';
 
 type Control = {
   id: string;
@@ -10,15 +10,15 @@ type Control = {
 };
 
 const controls: Control[] = [
-  { id: "forward-left", label: "전진 좌회전", command: "forward_left" },
-  { id: "forward", label: "전진", command: "forward" },
-  { id: "forward-right", label: "전진 우회전", command: "forward_right" },
-  { id: "empty-left", label: "-" },
-  { id: "stop", label: "정지" },
-  { id: "empty-right", label: "-" },
-  { id: "backward-left", label: "후진 좌회전", command: "backward_left" },
-  { id: "backward", label: "후진", command: "backward" },
-  { id: "backward-right", label: "후진 우회전", command: "backward_right" },
+  { id: 'forward-left', label: '전진 좌회전', command: 'forward_left' },
+  { id: 'forward', label: '전진', command: 'forward' },
+  { id: 'forward-right', label: '전진 우회전', command: 'forward_right' },
+  { id: 'empty-left', label: '-' },
+  { id: 'stop', label: '정지' },
+  { id: 'empty-right', label: '-' },
+  { id: 'backward-left', label: '후진 좌회전', command: 'backward_left' },
+  { id: 'backward', label: '후진', command: 'backward' },
+  { id: 'backward-right', label: '후진 우회전', command: 'backward_right' },
 ];
 
 type HeldInput = {
@@ -34,9 +34,7 @@ interface Props {
 export function RemoteControl({ control, locked }: Props) {
   const { connectionStatus, activeCommand, start, stop } = control;
   const heldInput = useRef<HeldInput | null>(null);
-  const activeLabel = controls.find(
-    (control) => control.command === activeCommand,
-  )?.label;
+  const activeLabel = controls.find((control) => control.command === activeCommand)?.label;
 
   function release(command: MovementCommand, pointerId?: number) {
     if (heldInput.current?.command !== command) {
@@ -52,21 +50,18 @@ export function RemoteControl({ control, locked }: Props) {
   return (
     <>
       <StatusText role="status">
-        {connectionStatus === "unauthorized"
-          ? "로그인이 필요합니다"
+        {connectionStatus === 'unauthorized'
+          ? '로그인이 필요합니다'
           : activeCommand
             ? `${activeLabel} 명령 전송 중`
-            : "명령 전송 중지"}
+            : '명령 전송 중지'}
       </StatusText>
       <Grid role="group" aria-label="로봇 원격 조작">
         {controls.map(({ id, label, command }) => (
           <ControlButton
             key={id}
             type="button"
-            disabled={
-              locked ||
-              (id !== "stop" && (!command || connectionStatus !== "connected"))
-            }
+            disabled={locked || (id !== 'stop' && (!command || connectionStatus !== 'connected'))}
             onPointerDown={(event) => {
               if (!command || !event.isPrimary || event.button !== 0) {
                 return;
@@ -76,27 +71,17 @@ export function RemoteControl({ control, locked }: Props) {
               start(command);
             }}
             onPointerMove={(event) => {
-              if (
-                command &&
-                event.pointerType === "mouse" &&
-                (event.buttons & 1) === 0
-              ) {
+              if (command && event.pointerType === 'mouse' && (event.buttons & 1) === 0) {
                 release(command, event.pointerId);
               }
             }}
-            onPointerUp={(event) =>
-              command && release(command, event.pointerId)
-            }
-            onPointerCancel={(event) =>
-              command && release(command, event.pointerId)
-            }
-            onLostPointerCapture={(event) =>
-              command && release(command, event.pointerId)
-            }
+            onPointerUp={(event) => command && release(command, event.pointerId)}
+            onPointerCancel={(event) => command && release(command, event.pointerId)}
+            onLostPointerCapture={(event) => command && release(command, event.pointerId)}
             onBlur={() => command && release(command)}
             onContextMenu={(event) => command && event.preventDefault()}
             onClick={
-              id === "stop"
+              id === 'stop'
                 ? () => {
                     heldInput.current = null;
                     stop();
@@ -104,7 +89,7 @@ export function RemoteControl({ control, locked }: Props) {
                 : undefined
             }
             aria-pressed={command ? activeCommand === command : undefined}
-            $isStop={id === "stop"}
+            $isStop={id === 'stop'}
           >
             <span>{label}</span>
           </ControlButton>
@@ -134,7 +119,7 @@ const ControlButton = styled.button<{ $isStop: boolean }>`
   padding: 6px;
   border: 1px solid #aeb7c2;
   border-radius: 3px;
-  background: ${({ $isStop }) => ($isStop ? "#e0e4e9" : "#fff")};
+  background: ${({ $isStop }) => ($isStop ? '#e0e4e9' : '#fff')};
   color: #242f3c;
   font-size: clamp(10px, 3vw, 13px);
   font-weight: 600;
@@ -142,7 +127,7 @@ const ControlButton = styled.button<{ $isStop: boolean }>`
   touch-action: none;
   user-select: none;
 
-  &[aria-pressed="true"] {
+  &[aria-pressed='true'] {
     background: #dbe7ff;
     border-color: #4265b0;
   }
@@ -155,7 +140,7 @@ const ControlButton = styled.button<{ $isStop: boolean }>`
   }
 
   &:hover:enabled {
-    background: ${({ $isStop }) => ($isStop ? "#d2d8df" : "#f0f3f6")};
+    background: ${({ $isStop }) => ($isStop ? '#d2d8df' : '#f0f3f6')};
   }
 
   &:active:enabled {

@@ -19,9 +19,7 @@ export function connectRobotStatusSocket(
   function connect() {
     if (disposed) return;
 
-    const currentSocket = new WebSocket(
-      `${ROBOT_SOCKET_BASE_URL}/ws/robot-status`,
-    );
+    const currentSocket = new WebSocket(`${ROBOT_SOCKET_BASE_URL}/ws/robot-status`);
     socket = currentSocket;
 
     currentSocket.onopen = () => {

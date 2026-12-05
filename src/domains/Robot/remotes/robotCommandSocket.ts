@@ -1,15 +1,6 @@
-export type CommandConnectionStatus =
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting'
-  | 'unauthorized';
+export type CommandConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'unauthorized';
 export type MovementCommand =
-  | 'forward'
-  | 'forward_left'
-  | 'forward_right'
-  | 'backward'
-  | 'backward_left'
-  | 'backward_right';
+  'forward' | 'forward_left' | 'forward_right' | 'backward' | 'backward_left' | 'backward_right';
 export type MotorCommand = {
   type: 'motor_command';
   command: MovementCommand | 'stop';
@@ -61,9 +52,7 @@ export function connectRobotCommandSocket(
       return false;
     }
     try {
-      socket.send(
-        JSON.stringify({ type: 'motor_command', command } satisfies MotorCommand),
-      );
+      socket.send(JSON.stringify({ type: 'motor_command', command } satisfies MotorCommand));
       return true;
     } catch {
       stopSending();

@@ -17,13 +17,13 @@ export function ModeSwitchButton({ mode, disabled, onSwitch }: Props) {
   const locked = disabled || mode === null || mode === 'switching';
 
   return (
-    <Group role='group' aria-label='동작 모드' aria-busy={mode === 'switching'}>
+    <Group role="group" aria-label="동작 모드" aria-busy={mode === 'switching'}>
       {modes.map(({ value, label }) => {
         const selected = mode === value;
         return (
           <Segment
             key={value}
-            type='button'
+            type="button"
             aria-pressed={selected}
             disabled={!selected && locked}
             onClick={() => !selected && onSwitch(value)}

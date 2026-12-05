@@ -19,12 +19,19 @@ export function parseRobotState(data: unknown): RobotState | null {
   return { mode: mode as RobotMode, controlHolder: control_holder };
 }
 
-export function getControlOwner(controlHolder: string | null, myUsername: string | undefined): ControlOwner {
+export function getControlOwner(
+  controlHolder: string | null,
+  myUsername: string | undefined,
+): ControlOwner {
   if (controlHolder === null) return 'none';
   return controlHolder === myUsername ? 'me' : 'other';
 }
 
-export function isHoldingControl(wasHolding: boolean, controlHolder: string | null, myUsername: string | undefined): boolean {
+export function isHoldingControl(
+  wasHolding: boolean,
+  controlHolder: string | null,
+  myUsername: string | undefined,
+): boolean {
   const owner = getControlOwner(controlHolder, myUsername);
   if (owner === 'none') return wasHolding;
   return owner === 'me';
