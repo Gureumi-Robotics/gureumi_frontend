@@ -35,11 +35,11 @@ export const WithIcon: Story = {
 };
 
 const rows: { label: string; variant: ButtonVariant; size: ButtonSize }[] = [
-  { label: 'Primary · Large 52', variant: 'primary', size: 'large' },
-  { label: 'Primary · Middle 40', variant: 'primary', size: 'middle' },
-  { label: 'Default · Middle 40', variant: 'default', size: 'middle' },
-  { label: 'Default · Small 28', variant: 'default', size: 'small' },
-  { label: 'Link · Small', variant: 'link', size: 'small' },
+  { label: 'Primary, Large 52', variant: 'primary', size: 'large' },
+  { label: 'Primary, Middle 40', variant: 'primary', size: 'middle' },
+  { label: 'Default, Middle 40', variant: 'default', size: 'middle' },
+  { label: 'Default, Small 28', variant: 'default', size: 'small' },
+  { label: 'Link, Small', variant: 'link', size: 'small' },
 ];
 const states = ['Default', 'Disabled', 'Loading'] as const;
 
