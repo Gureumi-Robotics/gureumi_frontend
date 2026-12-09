@@ -1,17 +1,12 @@
 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="icon" clip-path="url(#clip0_0_23)">
-<circle id="status-icon" cx="10" cy="10" r="10" fill="#CF1322"/>
-<g id="Frame">
-<g id="Vector">
+<g>
+<circle cx="10" cy="10" r="10" fill="#CF1322"/>
+<g>
+<g>
 <path d="M10 5.41667V11.25Z" fill="#202020"/>
 <path d="M10 5.41667V11.25" stroke-width="2" stroke-linecap="round" stroke="#FDFDFD"/>
 </g>
-<path id="Vector_2" d="M10 15.5C10.6443 15.5 11.1667 14.9777 11.1667 14.3333C11.1667 13.689 10.6443 13.1667 10 13.1667C9.35567 13.1667 8.83333 13.689 8.83333 14.3333C8.83333 14.9777 9.35567 15.5 10 15.5Z" fill="#FDFDFD"/>
+<path d="M10 15.5C10.6443 15.5 11.1667 14.9777 11.1667 14.3333C11.1667 13.689 10.6443 13.1667 10 13.1667C9.35567 13.1667 8.83333 13.689 8.83333 14.3333C8.83333 14.9777 9.35567 15.5 10 15.5Z" fill="#FDFDFD"/>
 </g>
 </g>
-<defs>
-<clipPath id="clip0_0_23">
-<rect width="20" height="20" fill="white"/>
-</clipPath>
-</defs>
 </svg>
