@@ -60,19 +60,19 @@ const typographySpecs: {
   {
     name: 'bodyLg',
     label: 'body-lg',
-    usage: '입력창 · 메뉴',
+    usage: '입력창, 메뉴',
     weights: ['regular', 'medium', 'semibold'],
   },
   {
     name: 'bodyMd',
     label: 'body-md',
-    usage: '본문 · 표',
+    usage: '본문, 표',
     weights: ['regular', 'medium', 'semibold'],
   },
   {
     name: 'caption',
     label: 'caption',
-    usage: '보조 설명 · 태그',
+    usage: '보조 설명, 태그',
     weights: ['regular', 'medium', 'semibold'],
   },
 ];
@@ -99,7 +99,7 @@ export const Typography: Story = {
     <div style={{ padding: 24, borderRadius: 12, background: colors.bg.surface }}>
       <h2 style={{ ...typography.title, margin: 0 }}>Typography</h2>
       <p style={{ ...typography.bodyMd, color: colors.text.secondary, margin: '4px 0 24px' }}>
-        Pretendard · 자간 0 · 줄 높이는 px
+        Pretendard, 자간 0, 줄 높이는 px
       </p>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
@@ -123,7 +123,7 @@ export const Typography: Story = {
                     {spec.label}
                   </div>
                   <div style={{ ...typography.caption, color: colors.text.secondary }}>
-                    {spec.usage} · <code>typography.{spec.name}</code>
+                    {spec.usage}, <code>typography.{spec.name}</code>
                   </div>
                 </td>
                 <td style={{ ...cell, ...typography.bodyMd }}>

@@ -1,11 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tag } from './Tag';
-import { tones, type Tone } from '@/styles/tokens';
+import { space, tones, type Tone } from '@/styles/tokens';
+
+const toneLabels: Record<Tone, string> = {
+  success: '정상',
+  warning: '경고',
+  error: '오류',
+  processing: '운행 중',
+  default: '대기',
+  pending: '미정',
+};
 
 const meta = {
   title: 'Common/Tag',
   component: Tag,
-  args: { children: '정상', tone: 'success' },
+  args: { children: toneLabels.success, tone: 'success' },
   argTypes: {
     children: { control: 'text' },
     tone: { control: 'select', options: Object.keys(tones) },
@@ -14,18 +23,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Success: Story = {};
-export const Warning: Story = { args: { tone: 'warning', children: '경고' } };
-export const Error: Story = { args: { tone: 'error', children: '오류' } };
-export const Processing: Story = { args: { tone: 'processing', children: '운행 중' } };
-export const Default: Story = { args: { tone: 'default', children: '대기' } };
-export const Pending: Story = { args: { tone: 'pending', children: '미정' } };
+const toneStory = (tone: Tone): Story => ({ args: { tone, children: toneLabels[tone] } });
+
+export const Success = toneStory('success');
+export const Warning = toneStory('warning');
+export const Error = toneStory('error');
+export const Processing = toneStory('processing');
+export const Default = toneStory('default');
+export const Pending = toneStory('pending');
 export const AllTones: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-      {(Object.keys(tones) as Tone[]).map((tone, index) => (
+    <div style={{ display: 'flex', gap: space[12], flexWrap: 'wrap' }}>
+      {(Object.keys(tones) as Tone[]).map((tone) => (
         <Tag key={tone} tone={tone}>
-          {['정상', '경고', '오류', '운행 중', '대기', '미정'][index]}
+          {toneLabels[tone]}
         </Tag>
       ))}
     </div>

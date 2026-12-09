@@ -41,7 +41,7 @@ const states = [
   { label: 'Checked', checked: true },
   { label: 'Indeterminate', checked: false, indeterminate: true },
   { label: 'Disabled', checked: false, disabled: true },
-  { label: 'Disabled · Checked', checked: true, disabled: true },
+  { label: 'Disabled, Checked', checked: true, disabled: true },
 ];
 
 export const All: Story = {
