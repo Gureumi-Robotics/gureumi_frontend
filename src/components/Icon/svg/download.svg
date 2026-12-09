@@ -1,0 +1,7 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(2 2)">
+<path d="M13.25 9.75V12.0833C13.25 12.3928 13.1271 12.6895 12.9083 12.9083C12.6895 13.1271 12.3928 13.25 12.0833 13.25H3.91667C3.60725 13.25 3.3105 13.1271 3.09171 12.9083C2.87292 12.6895 2.75 12.3928 2.75 12.0833V9.75" stroke-width="1.5" stroke="currentColor"/>
+<path d="M5.08333 6.83333L8 9.75L10.9167 6.83333" stroke-width="1.5" stroke="currentColor"/>
+<path d="M8 9.75V2.75" stroke-width="1.5" stroke="currentColor"/>
+</g>
+</svg>
