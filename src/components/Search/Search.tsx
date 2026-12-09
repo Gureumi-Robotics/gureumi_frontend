@@ -1,7 +1,18 @@
 import type { InputHTMLAttributes } from 'react';
 import styled from '@emotion/styled';
 import { Icon } from '@/components/Icon/Icon';
-import { colors, radius, space, strokeWeight, typography } from '@/styles/tokens';
+import {
+  colors,
+  controlHeight,
+  iconSize,
+  radius,
+  space,
+  strokeWeight,
+  typography,
+} from '@/styles/tokens';
+
+const ICON_LEFT = 11;
+const TEXT_LEFT = 36;
 
 export function Search({
   className,
@@ -10,7 +21,7 @@ export function Search({
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
   return (
     <Root className={className}>
-      <SearchIcon name="search" size={16} />
+      <SearchIcon name="search" size={iconSize.sm} />
       <Field type="search" aria-label={label} placeholder="내용 · 명령 · 사용자 검색" {...props} />
     </Root>
   );
@@ -23,7 +34,7 @@ const Root = styled.div`
 `;
 const SearchIcon = styled(Icon)`
   position: absolute;
-  left: 11px;
+  left: ${ICON_LEFT}px;
   top: ${space[12]}px;
   pointer-events: none;
   color: ${colors.text.secondary};
@@ -31,8 +42,8 @@ const SearchIcon = styled(Icon)`
 const Field = styled.input`
   ${typography.bodyMd};
   width: 100%;
-  height: 40px;
-  padding: ${space[8]}px ${space[12]}px ${space[8]}px 36px;
+  height: ${controlHeight.md}px;
+  padding: ${space[8]}px ${space[12]}px ${space[8]}px ${TEXT_LEFT}px;
   color: ${colors.text.primary};
   background: ${colors.bg.surface};
   border: ${strokeWeight[1]}px solid ${colors.border};

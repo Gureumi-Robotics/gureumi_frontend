@@ -2,7 +2,18 @@ import type { HTMLAttributes } from 'react';
 import styled from '@emotion/styled';
 import { Icon } from '@/components/Icon/Icon';
 import { MenuItem, type MenuItemProps } from '@/components/MenuItem/MenuItem';
-import { colors, fontWeight, radius, space, strokeWeight, typography } from '@/styles/tokens';
+import {
+  colors,
+  fontWeight,
+  iconSize,
+  radius,
+  sidebarWidth,
+  space,
+  strokeWeight,
+  typography,
+} from '@/styles/tokens';
+
+const AVATAR_SIZE = 40;
 
 export interface NavigationGroup {
   label: string;
@@ -39,7 +50,7 @@ export function Sidebar({
             aria-expanded={!collapsed}
             onClick={onToggle}
           >
-            <Icon name="panel" size={24} />
+            <Icon name="panel" size={iconSize.lg} />
           </IconButton>
         </Brand>
         {groups.map((group) => (
@@ -83,7 +94,7 @@ export function Sidebar({
 }
 
 const Root = styled.aside`
-  width: 280px;
+  width: ${sidebarWidth.expanded}px;
   min-height: 720px;
   flex-shrink: 0;
   padding: ${space[24]}px ${space[16]}px;
@@ -93,7 +104,7 @@ const Root = styled.aside`
   gap: ${space[24]}px;
   background: ${colors.bg.page};
   &[data-collapsed='true'] {
-    width: 80px;
+    width: ${sidebarWidth.collapsed}px;
     padding-inline: ${space[12]}px;
   }
 `;
@@ -163,8 +174,8 @@ const User = styled.div`
   }
 `;
 const Avatar = styled.span`
-  width: 40px;
-  height: 40px;
+  width: ${AVATAR_SIZE}px;
+  height: ${AVATAR_SIZE}px;
   flex-shrink: 0;
   border-radius: 50%;
   display: grid;

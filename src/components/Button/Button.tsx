@@ -2,7 +2,16 @@ import type { ButtonHTMLAttributes, MouseEvent } from 'react';
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { Icon, type IconName } from '@/components/Icon/Icon';
-import { colors, fontWeight, radius, space, strokeWeight, typography } from '@/styles/tokens';
+import {
+  colors,
+  controlHeight,
+  fontWeight,
+  iconSize,
+  radius,
+  space,
+  strokeWeight,
+  typography,
+} from '@/styles/tokens';
 
 export type ButtonVariant = 'primary' | 'default' | 'link';
 export type ButtonSize = 'large' | 'middle' | 'small';
@@ -41,7 +50,7 @@ export function Button({
       {loading ? (
         <Spinner aria-hidden data-variant={variant} />
       ) : (
-        icon && <Icon name={icon} size={16} />
+        icon && <Icon name={icon} size={iconSize.sm} />
       )}
       {children}
     </Root>
@@ -51,8 +60,8 @@ export function Button({
 const spin = keyframes`to { transform: rotate(360deg); }`;
 
 const Spinner = styled.span`
-  width: 16px;
-  height: 16px;
+  width: ${iconSize.sm}px;
+  height: ${iconSize.sm}px;
   flex-shrink: 0;
   border: 1.2px solid currentColor;
   border-top-color: transparent;
@@ -79,15 +88,15 @@ const Root = styled.button`
   cursor: pointer;
 
   &[data-size='large'] {
-    height: 52px;
+    height: ${controlHeight.lg}px;
     ${typography.bodyLg};
     font-weight: ${fontWeight.medium};
   }
   &[data-size='middle'] {
-    height: 40px;
+    height: ${controlHeight.md}px;
   }
   &[data-size='small'] {
-    height: 28px;
+    height: ${controlHeight.sm}px;
   }
 
   &[data-variant='primary'] {

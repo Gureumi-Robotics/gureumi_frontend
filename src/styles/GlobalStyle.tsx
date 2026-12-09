@@ -1,5 +1,5 @@
 import { css, Global } from '@emotion/react';
-import { colors, fontFamily } from './tokens';
+import { colors, fontFamily, strokeWeight } from './tokens';
 
 const globalStyles = css`
   @font-face {
@@ -40,7 +40,7 @@ const globalStyles = css`
 
   button:focus-visible,
   a:focus-visible {
-    outline: 2px solid ${colors.brand.primary};
+    outline: ${strokeWeight[2]}px solid ${colors.brand.primary};
     outline-offset: 3px;
   }
 `;

@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { iconSize } from '@/styles/tokens';
 import { iconAssets, type IconName } from './iconAssets';
 
 export type { IconName };
@@ -12,7 +13,7 @@ interface Props {
   style?: CSSProperties;
 }
 
-export function Icon({ name, size = 20, color, label, className, style }: Props) {
+export function Icon({ name, size = iconSize.md, color, label, className, style }: Props) {
   const Svg = iconAssets[name];
   return (
     <Svg

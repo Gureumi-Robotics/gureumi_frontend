@@ -12,11 +12,15 @@ export const colors = {
 export const space = { 2: 2, 4: 4, 6: 6, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24 } as const;
 export const radius = { sm: 4, md: 8, lg: 12 } as const;
 export const strokeWeight = { 1: 1, 2: 2 } as const;
+export const iconSize = { sm: 16, md: 20, lg: 24 } as const;
+export const controlHeight = { sm: 28, md: 40, lg: 52 } as const;
+export const sidebarWidth = { expanded: 280, collapsed: 80 } as const;
 export const shadow = { sm: '0 1px 2px rgb(0 0 0 / 8%)' } as const;
 export const fontFamily =
   'Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 export const fontWeight = { regular: 400, medium: 500, semibold: 600 } as const;
 export const typography = {
+  display: { fontSize: 32, lineHeight: '40px', fontWeight: fontWeight.semibold },
   headingLg: { fontSize: 28, lineHeight: '36px', fontWeight: fontWeight.semibold },
   headingMd: { fontSize: 24, lineHeight: '32px', fontWeight: fontWeight.medium },
   headingSm: { fontSize: 20, lineHeight: '28px', fontWeight: fontWeight.semibold },
