@@ -2,17 +2,13 @@ import { useId, type ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { Icon } from '@/components/Icon/Icon';
 import { Badge } from '@/components/Badge/Badge';
-import { Select } from '@/components/Select/Select';
+import { Select, type SelectProps } from '@/components/Select/Select';
 import { colors, fontWeight, radius, space, strokeWeight, typography } from '@/styles/tokens';
 
 interface Props {
   title: string;
   breadcrumb?: string;
-  target?: {
-    value: string;
-    options: { value: string; label: string }[];
-    onChange: (value: string) => void;
-  };
+  target?: Pick<SelectProps, 'value' | 'options' | 'onChange'>;
   roleTag?: ReactNode;
   connected: boolean;
   notificationCount?: number;

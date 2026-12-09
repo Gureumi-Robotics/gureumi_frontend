@@ -26,7 +26,6 @@ export const typography = {
   caption: { fontSize: 12, lineHeight: '20px', fontWeight: fontWeight.regular },
 } as const;
 
-export type Tone = 'success' | 'warning' | 'error' | 'processing' | 'default' | 'pending';
 export const tones = {
   success: colors.success,
   warning: colors.warning,
@@ -35,3 +34,4 @@ export const tones = {
   default: { fg: colors.text.secondary, bg: colors.bg.page, border: colors.border },
   pending: { fg: colors.text.secondary, bg: colors.bg.surface, border: colors.text.disabled },
 } as const;
+export type Tone = keyof typeof tones;

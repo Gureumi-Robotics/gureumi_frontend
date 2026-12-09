@@ -10,7 +10,7 @@ export function Search({
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
   return (
     <Root className={className}>
-      <Icon name="search" size={16} />
+      <SearchIcon name="search" size={16} />
       <Field type="search" aria-label={label} placeholder="내용 · 명령 · 사용자 검색" {...props} />
     </Root>
   );
@@ -20,13 +20,13 @@ const Root = styled.div`
   position: relative;
   width: 220px;
   max-width: 100%;
-  > svg {
-    position: absolute;
-    left: 11px;
-    top: ${space[12]}px;
-    pointer-events: none;
-    color: ${colors.text.secondary};
-  }
+`;
+const SearchIcon = styled(Icon)`
+  position: absolute;
+  left: 11px;
+  top: ${space[12]}px;
+  pointer-events: none;
+  color: ${colors.text.secondary};
 `;
 const Field = styled.input`
   ${typography.bodyMd};

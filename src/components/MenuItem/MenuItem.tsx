@@ -22,7 +22,7 @@ export function MenuItem({ label, icon, selected, collapsed, badge = 0, ...props
       data-collapsed={collapsed}
       {...props}
     >
-      <Icon name={icon} />
+      <MenuIcon name={icon} />
       {!collapsed && <Label>{label}</Label>}
       {badge > 0 && <MenuBadge data-collapsed={collapsed}>{badge}</MenuBadge>}
     </Root>
@@ -46,21 +46,20 @@ const Root = styled.button`
   color: ${colors.text.primary};
   text-align: left;
   cursor: pointer;
-  > svg {
-    color: ${colors.text.secondary};
-  }
   &[aria-current='page'] {
     background: ${colors.brand.bg};
     color: ${colors.brand.primary};
     font-weight: ${fontWeight.semibold};
   }
-  &[aria-current='page'] > svg {
-    color: inherit;
-  }
   &[data-collapsed='true'] {
-    width: 56px;
     justify-content: center;
     padding: ${space[12]}px 0;
+  }
+`;
+const MenuIcon = styled(Icon)`
+  color: ${colors.text.secondary};
+  [aria-current='page'] > & {
+    color: inherit;
   }
 `;
 const MenuBadge = styled(Badge)`
