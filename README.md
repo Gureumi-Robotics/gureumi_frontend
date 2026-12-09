@@ -10,12 +10,14 @@ cp .env.example .env
 pnpm run dev
 ```
 
-| 스크립트             | 설명                      |
-| -------------------- | ------------------------- |
-| `pnpm run dev`       | 개발 서버                 |
-| `pnpm run build`     | 타입 체크 + 프로덕션 빌드 |
-| `pnpm run typecheck` | 타입 체크만               |
-| `pnpm run lint`      | ESLint                    |
+| 스크립트               | 설명                       |
+| ---------------------- | -------------------------- |
+| `pnpm run dev`         | 개발 서버                  |
+| `pnpm run build`       | 타입 체크 + 프로덕션 빌드  |
+| `pnpm run typecheck`   | 타입 체크만                |
+| `pnpm run lint`        | ESLint                     |
+| `pnpm storybook`       | Storybook 개발 서버 (6006) |
+| `pnpm build-storybook` | Storybook 정적 빌드        |
 
 ## 폴더 구조
 
