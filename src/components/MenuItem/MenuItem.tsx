@@ -4,6 +4,8 @@ import { Icon, type IconName } from '@/components/Icon/Icon';
 import { Badge } from '@/components/Badge/Badge';
 import { colors, fontWeight, radius, space, typography } from '@/styles/tokens';
 
+const COLLAPSED_BADGE_LEFT = 34;
+
 export interface MenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
   icon: IconName;
@@ -65,7 +67,7 @@ const MenuIcon = styled(Icon)`
 const MenuBadge = styled(Badge)`
   &[data-collapsed='true'] {
     position: absolute;
-    left: 34px;
+    left: ${COLLAPSED_BADGE_LEFT}px;
     top: ${space[4]}px;
   }
 `;

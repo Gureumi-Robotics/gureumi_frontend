@@ -3,7 +3,18 @@ import styled from '@emotion/styled';
 import { Icon } from '@/components/Icon/Icon';
 import { Badge } from '@/components/Badge/Badge';
 import { Select, type SelectProps } from '@/components/Select/Select';
-import { colors, fontWeight, radius, space, strokeWeight, typography } from '@/styles/tokens';
+import {
+  colors,
+  controlHeight,
+  fontWeight,
+  radius,
+  space,
+  strokeWeight,
+  typography,
+} from '@/styles/tokens';
+
+const STATUS_DOT_SIZE = 8;
+const BADGE_OFFSET = { left: 23, top: -7 };
 
 interface Props {
   title: string;
@@ -114,8 +125,8 @@ const ServerStatus = styled.div`
   font-weight: ${fontWeight.medium};
 `;
 const StatusDot = styled.span`
-  width: 8px;
-  height: 8px;
+  width: ${STATUS_DOT_SIZE}px;
+  height: ${STATUS_DOT_SIZE}px;
   flex-shrink: 0;
   border-radius: 50%;
   background: ${colors.error.fg};
@@ -125,8 +136,8 @@ const StatusDot = styled.span`
 `;
 const NotificationButton = styled.button`
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: ${controlHeight.md}px;
+  height: ${controlHeight.md}px;
   border: ${strokeWeight[1]}px solid ${colors.border};
   border-radius: ${radius.md}px;
   background: ${colors.bg.surface};
@@ -137,6 +148,6 @@ const NotificationButton = styled.button`
 `;
 const NotificationBadge = styled(Badge)`
   position: absolute;
-  left: 23px;
-  top: -7px;
+  left: ${BADGE_OFFSET.left}px;
+  top: ${BADGE_OFFSET.top}px;
 `;

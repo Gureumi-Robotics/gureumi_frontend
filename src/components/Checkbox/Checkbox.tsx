@@ -2,6 +2,8 @@ import { useEffect, useRef, type InputHTMLAttributes } from 'react';
 import styled from '@emotion/styled';
 import { colors, radius, strokeWeight } from '@/styles/tokens';
 
+const BOX_SIZE = 16;
+
 export interface CheckboxProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
   'type' | 'onChange' | 'checked'
@@ -57,15 +59,15 @@ export function Checkbox({
 const Root = styled.span`
   position: relative;
   display: inline-flex;
-  width: 16px;
-  height: 16px;
+  width: ${BOX_SIZE}px;
+  height: ${BOX_SIZE}px;
   flex-shrink: 0;
 `;
 const Box = styled.input`
   appearance: none;
   margin: 0;
-  width: 16px;
-  height: 16px;
+  width: ${BOX_SIZE}px;
+  height: ${BOX_SIZE}px;
   border: ${strokeWeight[1]}px solid ${colors.border};
   border-radius: ${radius.sm}px;
   background: ${colors.bg.surface};
@@ -96,7 +98,7 @@ const Box = styled.input`
 const Mark = styled.svg`
   position: absolute;
   inset: 0;
-  width: 16px;
-  height: 16px;
+  width: ${BOX_SIZE}px;
+  height: ${BOX_SIZE}px;
   pointer-events: none;
 `;
