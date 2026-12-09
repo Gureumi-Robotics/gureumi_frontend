@@ -39,8 +39,7 @@ const globalStyles = css`
   }
 
   button:focus-visible,
-  a:focus-visible,
-  select:focus-visible {
+  a:focus-visible {
     outline: 2px solid ${colors.brand.primary};
     outline-offset: 3px;
   }

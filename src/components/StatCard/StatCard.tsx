@@ -26,7 +26,6 @@ const Root = styled.article`
   width: 312px;
   max-width: 100%;
   min-height: 120px;
-  height: 120px;
   padding: ${space[20]}px ${space[24]}px;
   border-radius: ${radius.lg}px;
   background: ${colors.bg.surface};

@@ -36,6 +36,7 @@ const SidebarSlot = styled.div`
   top: 0;
   display: flex;
   height: 100vh;
+  overflow-y: auto;
   flex-shrink: 0;
 `;
 const Main = styled.main`

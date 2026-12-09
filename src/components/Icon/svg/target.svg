@@ -1,11 +1,6 @@
 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="glyph" clip-path="url(#clip0_0_169)">
-<path id="stroke" d="M12.5 10C12.5 11.3807 11.3807 12.5 10 12.5C8.61929 12.5 7.5 11.3807 7.5 10C7.5 8.61929 8.61929 7.5 10 7.5C11.3807 7.5 12.5 8.61929 12.5 10Z" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
-<path id="stroke_2" d="M10 1.66667V4.16667M10 15.8333V18.3333M1.66667 10H4.16667M15.8333 10H18.3333" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<g>
+<path d="M12.5 10C12.5 11.3807 11.3807 12.5 10 12.5C8.61929 12.5 7.5 11.3807 7.5 10C7.5 8.61929 8.61929 7.5 10 7.5C11.3807 7.5 12.5 8.61929 12.5 10Z" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path d="M10 1.66667V4.16667M10 15.8333V18.3333M1.66667 10H4.16667M15.8333 10H18.3333" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
 </g>
-<defs>
-<clipPath id="clip0_0_169">
-<rect width="20" height="20" fill="white"/>
-</clipPath>
-</defs>
 </svg>
