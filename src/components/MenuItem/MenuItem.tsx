@@ -1,0 +1,77 @@
+import type { ButtonHTMLAttributes } from 'react';
+import styled from '@emotion/styled';
+import { Icon, type IconName } from '@/components/Icon/Icon';
+import { Badge } from '@/components/Badge/Badge';
+import { colors, fontWeight, radius, space, typography } from '@/styles/tokens';
+
+export interface MenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  label: string;
+  icon: IconName;
+  selected?: boolean;
+  collapsed?: boolean;
+  badge?: number;
+}
+
+export function MenuItem({ label, icon, selected, collapsed, badge = 0, ...props }: MenuItemProps) {
+  return (
+    <Root
+      type="button"
+      aria-current={selected ? 'page' : undefined}
+      aria-label={badge > 0 ? `${label}, 알림 ${badge}개` : label}
+      title={collapsed ? label : undefined}
+      data-collapsed={collapsed}
+      {...props}
+    >
+      <Icon name={icon} />
+      {!collapsed && <Label>{label}</Label>}
+      {badge > 0 && <MenuBadge data-collapsed={collapsed}>{badge}</MenuBadge>}
+    </Root>
+  );
+}
+
+const Root = styled.button`
+  ${typography.bodyLg};
+  font-weight: ${fontWeight.medium};
+  position: relative;
+  width: 100%;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: ${space[12]}px;
+  padding: ${space[12]}px ${space[16]}px;
+  border: 0;
+  border-radius: ${radius.md}px;
+  background: transparent;
+  color: ${colors.text.primary};
+  text-align: left;
+  cursor: pointer;
+  > svg {
+    color: ${colors.text.secondary};
+  }
+  &[aria-current='page'] {
+    background: ${colors.brand.bg};
+    color: ${colors.brand.primary};
+    font-weight: ${fontWeight.semibold};
+  }
+  &[aria-current='page'] > svg {
+    color: inherit;
+  }
+  &[data-collapsed='true'] {
+    width: 56px;
+    justify-content: center;
+    padding: ${space[12]}px 0;
+  }
+`;
+const MenuBadge = styled(Badge)`
+  &[data-collapsed='true'] {
+    position: absolute;
+    left: 34px;
+    top: ${space[4]}px;
+  }
+`;
+const Label = styled.span`
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+`;
