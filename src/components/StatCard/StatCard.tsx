@@ -15,7 +15,7 @@ export function StatCard({ title, value, unit, description, ...props }: Props) {
       <Label>{title}</Label>
       <Value>
         <strong>{value}</strong>
-        <span>{unit}</span>
+        {unit != null && <span>{unit}</span>}
       </Value>
       {description != null && <Description>{description}</Description>}
     </Root>

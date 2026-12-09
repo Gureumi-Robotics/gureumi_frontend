@@ -34,13 +34,11 @@ export function Checkbox({
         onChange={(event) => onChange(event.target.checked)}
         {...props}
       />
-      {indeterminate ? (
+      {(checked || indeterminate) && (
         <Mark viewBox="0 0 16 16" aria-hidden>
-          <rect x={4} y={7} width={8} height={2} fill="currentColor" />
-        </Mark>
-      ) : (
-        checked && (
-          <Mark viewBox="0 0 16 16" aria-hidden>
+          {indeterminate ? (
+            <rect x={4} y={7} width={8} height={2} fill="currentColor" />
+          ) : (
             <path
               d="M4 8.2L6.8 11L12 5.4"
               fill="none"
@@ -49,8 +47,8 @@ export function Checkbox({
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-          </Mark>
-        )
+          )}
+        </Mark>
       )}
     </Root>
   );
