@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Icon } from './Icon';
 import { iconNames } from './iconAssets';
-import { colors } from '@/styles/tokens';
+import { colors, iconSize } from '@/styles/tokens';
 
 const meta = {
   title: 'Foundations/Icons',
@@ -49,7 +49,10 @@ export const Gallery: Story = {
               background: name === 'loading' ? colors.brand.primary : undefined,
             }}
           >
-            <Icon name={name} />
+            <Icon
+              name={name}
+              size={name === 'chevronDown' || name === 'download' ? iconSize.sm : iconSize.md}
+            />
           </div>
           <span style={{ fontSize: 12 }}>{name}</span>
         </div>

@@ -20,7 +20,6 @@ export const fontFamily =
   'Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 export const fontWeight = { regular: 400, medium: 500, semibold: 600 } as const;
 export const typography = {
-  display: { fontSize: 32, lineHeight: '40px', fontWeight: fontWeight.semibold },
   headingLg: { fontSize: 28, lineHeight: '36px', fontWeight: fontWeight.semibold },
   headingMd: { fontSize: 24, lineHeight: '32px', fontWeight: fontWeight.medium },
   headingSm: { fontSize: 20, lineHeight: '28px', fontWeight: fontWeight.semibold },
