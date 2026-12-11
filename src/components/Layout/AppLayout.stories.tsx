@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
+import { MemoryRouter } from 'react-router';
 import { AppLayout } from './AppLayout';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
@@ -24,11 +25,9 @@ function Example({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
       sidebar={
         <Sidebar
           groups={navigationGroups}
-          activeItem="control"
           collapsed={collapsed}
           onToggle={onToggle}
           user={sampleUser}
-          onNavigate={fn()}
           onLogout={fn()}
         />
       }
@@ -67,6 +66,13 @@ function Example({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
 const meta = {
   title: 'Layout/AppLayout',
   parameters: { layout: 'fullscreen', viewport: { options: viewports } },
+  decorators: [
+    (Story) => (
+      <MemoryRouter initialEntries={['/control']}>
+        <Story />
+      </MemoryRouter>
+    ),
+  ],
   args: { collapsed: false },
   render: function Controlled(args) {
     const [, updateArgs] = useArgs();

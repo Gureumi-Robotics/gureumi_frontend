@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, CSSProperties } from 'react';
+import { NavLink, type NavLinkProps } from 'react-router';
 import styled from '@emotion/styled';
 import { Icon, type IconName } from '@/components/Icon/Icon';
 import { Badge } from '@/components/Badge/Badge';
@@ -6,27 +7,49 @@ import { colors, fontWeight, radius, space, typography } from '@/styles/tokens';
 
 const COLLAPSED_BADGE_LEFT = 34;
 
-export interface MenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface MenuItemContentProps {
   label: string;
   icon: IconName;
-  selected?: boolean;
   collapsed?: boolean;
   badge?: number;
 }
 
+export type MenuItemProps = MenuItemContentProps &
+  (
+    | (ButtonHTMLAttributes<HTMLButtonElement> & { to?: never; selected?: boolean })
+    | (Omit<NavLinkProps, 'children' | 'className' | 'style'> & {
+        disabled?: never;
+        selected?: never;
+        className?: string;
+        style?: CSSProperties;
+      })
+  );
+
 export function MenuItem({ label, icon, selected, collapsed, badge = 0, ...props }: MenuItemProps) {
-  return (
-    <Root
-      type="button"
-      aria-current={selected ? 'page' : undefined}
-      aria-label={badge > 0 ? `${label}, 알림 ${badge}개` : label}
-      title={collapsed ? label : undefined}
-      data-collapsed={collapsed}
-      {...props}
-    >
+  const content = (
+    <>
       <MenuIcon name={icon} />
       {!collapsed && <Label>{label}</Label>}
       {badge > 0 && <MenuBadge data-collapsed={collapsed}>{badge}</MenuBadge>}
+    </>
+  );
+  const sharedProps = {
+    'aria-label': badge > 0 ? `${label}, 알림 ${badge}개` : label,
+    title: collapsed ? label : undefined,
+    'data-collapsed': collapsed,
+  };
+
+  if (props.to !== undefined) {
+    return (
+      <LinkRoot {...sharedProps} {...props}>
+        {content}
+      </LinkRoot>
+    );
+  }
+
+  return (
+    <Root type="button" aria-current={selected ? 'page' : undefined} {...sharedProps} {...props}>
+      {content}
     </Root>
   );
 }
@@ -47,6 +70,7 @@ const Root = styled.button`
   background: transparent;
   color: ${colors.text.primary};
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   &[aria-current='page'] {
     background: ${colors.brand.bg};
@@ -58,6 +82,7 @@ const Root = styled.button`
     padding: ${space[12]}px 0;
   }
 `;
+const LinkRoot = Root.withComponent(NavLink);
 const MenuIcon = styled(Icon)`
   color: ${colors.text.secondary};
   [aria-current='page'] > & {
