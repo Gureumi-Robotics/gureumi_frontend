@@ -1,6 +1,6 @@
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" color="#CF1322" xmlns="http://www.w3.org/2000/svg">
 <g>
-<circle cx="10" cy="10" r="10" fill="#CF1322"/>
+<circle cx="10" cy="10" r="10" fill="currentColor"/>
 <g>
 <g>
 <path d="M10 5.41667V11.25Z" fill="#202020"/>

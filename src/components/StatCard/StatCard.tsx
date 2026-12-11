@@ -1,21 +1,31 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import styled from '@emotion/styled';
-import { colors, fontWeight, radius, space, typography } from '@/styles/tokens';
+import { colors, fontWeight, radius, space, tones, typography, type Tone } from '@/styles/tokens';
 
 const DESCRIPTION_LINE_HEIGHT = 18;
+
+type StatCardTone = Extract<Tone, 'default' | 'success' | 'warning' | 'error'>;
+
+const statCardTones = {
+  default: { fg: colors.text.primary },
+  success: tones.success,
+  warning: tones.warning,
+  error: tones.error,
+} as const satisfies Record<StatCardTone, { fg: string }>;
 
 interface Props extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   title: ReactNode;
   value: ReactNode;
   unit?: ReactNode;
   description?: ReactNode;
+  tone?: StatCardTone;
 }
 
-export function StatCard({ title, value, unit, description, ...props }: Props) {
+export function StatCard({ title, value, unit, description, tone = 'default', ...props }: Props) {
   return (
     <Root {...props}>
       <Label>{title}</Label>
-      <Value>
+      <Value data-tone={tone}>
         <strong>{value}</strong>
         {unit != null && <span>{unit}</span>}
       </Value>
@@ -49,6 +59,9 @@ const Value = styled.div`
     line-height: 40px;
     font-weight: ${fontWeight.semibold};
   }
+  ${Object.entries(statCardTones)
+    .map(([tone, value]) => `&[data-tone="${tone}"] strong { color: ${value.fg}; }`)
+    .join('\n')}
   span {
     ${typography.bodyLg};
     font-weight: ${fontWeight.medium};
