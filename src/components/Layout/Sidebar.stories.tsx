@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
+import { MemoryRouter } from 'react-router';
 import { Sidebar } from './Sidebar';
 import { navigationGroups, sampleUser } from '../../../.storybook/fixtures/navigation';
 
@@ -8,12 +9,17 @@ const meta = {
   title: 'Layout/Sidebar',
   component: Sidebar,
   parameters: { layout: 'padded' },
+  decorators: [
+    (Story) => (
+      <MemoryRouter initialEntries={['/']}>
+        <Story />
+      </MemoryRouter>
+    ),
+  ],
   args: {
     groups: navigationGroups,
-    activeItem: '',
     collapsed: false,
     user: sampleUser,
-    onNavigate: fn(),
     onToggle: fn(),
     onLogout: fn(),
   },
@@ -26,10 +32,6 @@ const meta = {
           onToggle={() => {
             args.onToggle();
             updateArgs({ collapsed: !args.collapsed });
-          }}
-          onNavigate={(id) => {
-            args.onNavigate(id);
-            updateArgs({ activeItem: id });
           }}
         />
       </div>

@@ -17,28 +17,20 @@ const AVATAR_SIZE = 40;
 
 export interface NavigationGroup {
   label: string;
-  items: (Pick<MenuItemProps, 'label' | 'icon' | 'badge' | 'disabled'> & { id: string })[];
+  items: (Pick<MenuItemProps, 'label' | 'icon' | 'badge' | 'disabled'> & {
+    to: string;
+    end?: boolean;
+  })[];
 }
 interface Props extends HTMLAttributes<HTMLElement> {
   groups: NavigationGroup[];
-  activeItem: string;
-  onNavigate: (id: string) => void;
   collapsed: boolean;
   onToggle: () => void;
   user: { name: string; role: string; initial: string };
   onLogout?: () => void;
 }
 
-export function Sidebar({
-  groups,
-  activeItem,
-  onNavigate,
-  collapsed,
-  onToggle,
-  user,
-  onLogout,
-  ...props
-}: Props) {
+export function Sidebar({ groups, collapsed, onToggle, user, onLogout, ...props }: Props) {
   return (
     <Root data-collapsed={collapsed} {...props}>
       <Navigation aria-label="주 메뉴">
@@ -60,14 +52,12 @@ export function Sidebar({
             </GroupTitle>
             {group.items.map((item) => (
               <MenuItem
-                key={item.id}
+                key={item.to}
                 label={item.label}
                 icon={item.icon}
                 badge={item.badge}
-                disabled={item.disabled}
-                selected={activeItem === item.id}
                 collapsed={collapsed}
-                onClick={() => onNavigate(item.id)}
+                {...(item.disabled ? { disabled: true } : { to: item.to, end: item.end })}
               />
             ))}
           </Group>
