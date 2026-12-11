@@ -12,15 +12,16 @@ import {
 } from '@/styles/tokens';
 
 const ICON_LEFT = 11;
-const TEXT_LEFT = 36;
+const TEXT_LEFT = space[12] + iconSize.sm + space[8];
 
 export function Search({
   className,
+  style,
   'aria-label': label = '검색',
   ...props
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
   return (
-    <Root className={className}>
+    <Root className={className} style={style}>
       <SearchIcon name="search" size={iconSize.sm} />
       <Field type="search" aria-label={label} placeholder="내용 · 명령 · 사용자 검색" {...props} />
     </Root>

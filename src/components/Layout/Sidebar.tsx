@@ -54,9 +54,9 @@ export function Sidebar({
           </IconButton>
         </Brand>
         {groups.map((group) => (
-          <Group key={group.label}>
-            <GroupTitle data-collapsed={collapsed}>
-              {collapsed ? <Divider aria-label={group.label} /> : group.label}
+          <Group key={group.label} role="group" aria-label={group.label}>
+            <GroupTitle data-collapsed={collapsed} aria-hidden>
+              {collapsed ? <Divider /> : group.label}
             </GroupTitle>
             {group.items.map((item) => (
               <MenuItem

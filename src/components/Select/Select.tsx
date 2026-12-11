@@ -14,24 +14,38 @@ import {
 const CHEVRON_SIZE = iconSize.md;
 const CHEVRON_SPACE = space[8] + CHEVRON_SIZE + space[12];
 
-export interface SelectOption {
-  value: string;
+export interface SelectOption<T extends string = string> {
+  value: T;
   label: string;
 }
 
-export interface SelectProps extends Omit<
+export interface SelectProps<T extends string = string> extends Omit<
   SelectHTMLAttributes<HTMLSelectElement>,
   'onChange' | 'value' | 'multiple'
 > {
-  options: SelectOption[];
-  value: string;
-  onChange: (value: string) => void;
+  options: SelectOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
 }
 
-export function Select({ options, value, onChange, className, style, ...props }: SelectProps) {
+export function Select<T extends string>({
+  options,
+  value,
+  onChange,
+  className,
+  style,
+  ...props
+}: SelectProps<T>) {
   return (
     <Root className={className} style={style}>
-      <Field value={value} onChange={(event) => onChange(event.target.value)} {...props}>
+      <Field
+        value={value}
+        onChange={(event) => {
+          const option = options.find((option) => option.value === event.target.value);
+          if (option) onChange(option.value);
+        }}
+        {...props}
+      >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

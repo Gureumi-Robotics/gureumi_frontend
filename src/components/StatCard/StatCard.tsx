@@ -45,7 +45,9 @@ const Value = styled.div`
   gap: ${space[4]}px;
   align-items: baseline;
   strong {
-    ${typography.display};
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: ${fontWeight.semibold};
   }
   span {
     ${typography.bodyLg};
