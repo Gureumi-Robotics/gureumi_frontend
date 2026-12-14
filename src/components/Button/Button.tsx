@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/components/Icon/Icon';
 import {
   colors,
   controlHeight,
+  focusRing,
   fontWeight,
   iconSize,
   radius,
@@ -86,6 +87,10 @@ const Root = styled.button`
   font-weight: ${fontWeight.medium};
   white-space: nowrap;
   cursor: pointer;
+
+  &:focus-visible {
+    ${focusRing};
+  }
 
   &[data-size='large'] {
     height: ${controlHeight.lg}px;

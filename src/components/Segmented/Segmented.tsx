@@ -1,14 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import styled from '@emotion/styled';
-import {
-  colors,
-  fontWeight,
-  radius,
-  shadow,
-  space,
-  strokeWeight,
-  typography,
-} from '@/styles/tokens';
+import { colors, focusRing, fontWeight, radius, shadow, space, typography } from '@/styles/tokens';
 
 interface Option<T extends string> {
   value: T;
@@ -71,7 +63,6 @@ const Item = styled.label`
     box-shadow: ${shadow.sm};
   }
   input:focus-visible + span {
-    outline: ${strokeWeight[2]}px solid ${colors.brand.primary};
-    outline-offset: ${space[2]}px;
+    ${focusRing};
   }
 `;

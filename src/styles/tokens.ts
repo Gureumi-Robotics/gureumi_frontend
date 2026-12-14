@@ -12,6 +12,10 @@ export const colors = {
 export const space = { 2: 2, 4: 4, 6: 6, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24 } as const;
 export const radius = { sm: 4, md: 8, lg: 12 } as const;
 export const strokeWeight = { 1: 1, 2: 2 } as const;
+export const focusRing = {
+  outline: `${strokeWeight[2]}px solid ${colors.brand.primary}`,
+  outlineOffset: space[2],
+} as const;
 export const iconSize = { sm: 16, md: 20, lg: 24 } as const;
 export const controlHeight = { sm: 28, md: 40, lg: 52 } as const;
 export const sidebarWidth = { expanded: 280, collapsed: 80 } as const;
