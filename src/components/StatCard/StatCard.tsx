@@ -2,8 +2,6 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { colors, fontWeight, radius, space, tones, typography, type Tone } from '@/styles/tokens';
 
-const DESCRIPTION_LINE_HEIGHT = 18;
-
 type StatCardTone = Extract<Tone, 'default' | 'success' | 'warning' | 'error'>;
 
 const statCardTones = {
@@ -70,6 +68,5 @@ const Value = styled.div`
 `;
 const Description = styled.div`
   ${typography.caption};
-  line-height: ${DESCRIPTION_LINE_HEIGHT}px;
   color: ${colors.text.secondary};
 `;

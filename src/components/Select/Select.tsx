@@ -85,11 +85,8 @@ const Field = styled.select`
   &:hover:not(:disabled) {
     background: ${colors.bg.page};
   }
-  &:focus-visible {
+  &:focus {
     border-color: ${colors.brand.primary};
-  }
-  &:open {
-    border-color: ${colors.text.primary};
   }
   &:disabled {
     background: ${colors.bg.page};

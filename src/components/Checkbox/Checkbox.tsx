@@ -1,6 +1,6 @@
 import { useEffect, useRef, type InputHTMLAttributes } from 'react';
 import styled from '@emotion/styled';
-import { colors, radius, strokeWeight } from '@/styles/tokens';
+import { colors, focusRing, radius, strokeWeight } from '@/styles/tokens';
 
 const BOX_SIZE = 16;
 
@@ -85,8 +85,7 @@ const Box = styled.input`
     cursor: not-allowed;
   }
   &:focus-visible {
-    outline: ${strokeWeight[2]}px solid ${colors.brand.border};
-    outline-offset: ${strokeWeight[1]}px;
+    ${focusRing};
   }
   & + svg {
     color: ${colors.bg.surface};
