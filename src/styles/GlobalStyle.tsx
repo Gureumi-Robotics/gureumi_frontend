@@ -1,15 +1,8 @@
 import { css, Global } from '@emotion/react';
 import { colors, fontFamily, strokeWeight } from './tokens';
+import './pretendard.css';
 
 const globalStyles = css`
-  @font-face {
-    font-family: 'Pretendard';
-    src: url('${import.meta.env.BASE_URL}design-system/fonts/PretendardVariable.woff2')
-      format('woff2');
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
-  }
   *,
   *::before,
   *::after {
