@@ -41,3 +41,12 @@ src/
 - 도메인 폴더 안의 하위 폴더(`containers`, `constants`, `utils` 등)는 코드가 생길 때 만든다.
 - 다른 도메인 폴더를 깊은 상대 경로로 import하지 않는다.
 - 서버 상태는 TanStack Query, 클라이언트 상태는 Zustand로 관리한다. Zustand store는 책임 단위로 나눈다.
+
+## 폰트
+
+Pretendard v1.3.9의 공식 가변 다이나믹 서브셋을 프로젝트에서 직접 제공한다.
+`src/styles/pretendard.css`의 `unicode-range`에 따라 화면에 필요한 서브셋만 요청한다.
+폰트 파일은 `public/design-system/fonts/woff2-dynamic-subset/`, 라이선스는 같은 폰트 폴더의 `OFL.txt`에 있다.
+기존 `Pretendard` CSS 이름과 타이포그래피 토큰은 유지한다.
+
+- 원본: https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard/dist/web/variable
