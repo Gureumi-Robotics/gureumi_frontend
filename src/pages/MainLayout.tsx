@@ -6,6 +6,7 @@ import { Sidebar, type NavigationGroup } from '@/components/Layout/Sidebar';
 import { TopBar } from '@/components/Layout/TopBar';
 import { authKeys, authQuery } from '@/domains/Auth/hooks/authQuery';
 import { postLogout, type Role } from '@/domains/Auth/remotes/auth';
+import { useRobotStatusStore } from '@/domains/Robot/stores/robotStatusStore';
 
 const navigationGroups: NavigationGroup[] = [
   {
@@ -49,6 +50,9 @@ export function MainLayout() {
   const { pathname } = useLocation();
   const { data: user } = useSuspenseQuery(authQuery.me());
   const name = user?.name ?? '';
+  const username = user?.username;
+  const connectRobotStatus = useRobotStatusStore((state) => state.connect);
+  const serverConnected = useRobotStatusStore((state) => state.connectionStatus === 'connected');
   const queryClient = useQueryClient();
   const logout = useMutation({
     mutationFn: postLogout,
@@ -59,7 +63,8 @@ export function MainLayout() {
     .flatMap((group) => group.items.map((item) => ({ group: group.label, ...item })))
     .find((item) => matchPath({ path: item.to, end: false }, pathname));
 
-  // 창 크기가 기준을 넘나들 때만 자동으로 맞춤. 그 사이 직접 토글은 유지
+  useEffect(() => connectRobotStatus(username), [connectRobotStatus, username]);
+
   useEffect(() => {
     const mediaQuery = window.matchMedia(SIDEBAR_COLLAPSE_QUERY);
     const handleChange = (event: MediaQueryListEvent) => setCollapsed(event.matches);
@@ -86,8 +91,8 @@ export function MainLayout() {
         <TopBar
           title={currentMenu?.label ?? ''}
           breadcrumb={currentMenu && `${currentMenu.group} / ${currentMenu.label}`}
-          // 서버 연결·알림 데이터 연결 전 임시값
-          connected
+          connected={serverConnected}
+          // 알림 데이터 연결 전 임시값
           notificationCount={0}
           onNotifications={() => {}}
         />
