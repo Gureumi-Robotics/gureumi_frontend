@@ -10,7 +10,7 @@ import { colors, fontWeight, radius, space, typography } from '@/styles/tokens';
 
 const SEARCH_WIDTH = 292;
 
-// shortcut: 1~6호기 고정, 호기 API가 생기면 거기서 받는다
+// TODO: 1~6호기 고정, 호기 API가 생기면 거기서 받는다
 const unitOptions = [
   { value: 'all', label: '전체 호기' },
   ...[1, 2, 3, 4, 5, 6].map((unit) => ({ value: `${unit}호기`, label: `${unit}호기` })),
@@ -48,18 +48,23 @@ export function LogFilterBar({ value, onChange, onSearch }: Props) {
     <Root aria-label="로그 조회 조건">
       <Group>
         <Select
-          label="호기"
+          aria-label="호기"
           options={unitOptions}
           value={value.unit}
           onChange={(unit) => onChange({ ...value, unit })}
         />
         <Select
-          label="심각도"
+          aria-label="심각도"
           options={severityOptions}
           value={value.severity}
           onChange={(severity) => onChange({ ...value, severity })}
         />
-        <Select label="기간" options={periodOptions} value={value.period} onChange={changePeriod} />
+        <Select
+          aria-label="기간"
+          options={periodOptions}
+          value={value.period}
+          onChange={changePeriod}
+        />
         <DateRange>
           <DateTimeField
             label="시작 일시"
@@ -89,7 +94,7 @@ export function LogFilterBar({ value, onChange, onSearch }: Props) {
         <Button variant="primary" onClick={onSearch}>
           조회
         </Button>
-        {/* shortcut: CSV 내보내기는 API 연동 때 연결 */}
+        {/* TODO: CSV 내보내기는 API 연동 때 연결 */}
         <Button icon="download">CSV</Button>
       </Group>
     </Root>
