@@ -61,7 +61,7 @@ export function Pagination({
       </PageBox>
       <Select
         size="sm"
-        label="페이지당 개수"
+        aria-label="페이지당 개수"
         options={pageSizeOptions.map((size) => ({ value: String(size), label: `${size}개씩` }))}
         value={String(pageSize)}
         onChange={(value) => onPageSizeChange(Number(value))}
