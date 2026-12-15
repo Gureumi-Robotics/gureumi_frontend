@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { AppLayout } from '@/components/Layout/AppLayout';
 import { Sidebar, type NavigationGroup } from '@/components/Layout/Sidebar';
-import { authQuery } from '@/domains/Auth/hooks/authQuery';
-import type { Role } from '@/domains/Auth/remotes/auth';
+import { authKeys, authQuery } from '@/domains/Auth/hooks/authQuery';
+import { postLogout, type Role } from '@/domains/Auth/remotes/auth';
 
 const navigationGroups: NavigationGroup[] = [
   {
@@ -42,6 +42,11 @@ export function MainLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const { data: user } = useSuspenseQuery(authQuery.me());
   const name = user?.name ?? '';
+  const queryClient = useQueryClient();
+  const logout = useMutation({
+    mutationFn: postLogout,
+    onSuccess: () => queryClient.setQueryData(authKeys.me, null),
+  });
 
   return (
     <AppLayout
@@ -55,6 +60,7 @@ export function MainLayout() {
             role: user ? roleLabels[user.role] : '',
             initial: name.charAt(0).toUpperCase(),
           }}
+          onLogout={() => logout.mutate()}
         />
       }
       topBar={null}
