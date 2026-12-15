@@ -46,7 +46,7 @@ export function TopBar({
         {target && (
           <Target>
             <label htmlFor={selectId}>대상 호기</label>
-            <TargetSelect id={selectId} {...target} />
+            <TargetSelect id={selectId} label="대상 호기" {...target} />
           </Target>
         )}
         {roleTag}
