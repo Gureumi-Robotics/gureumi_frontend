@@ -1,8 +1,12 @@
 import { apiClient } from '@/remotes/apiClient';
 
+export type Role = 'admin' | 'operator' | 'viewer';
+
 export interface User {
   id: number;
   username: string;
+  name: string;
+  role: Role;
 }
 
 export interface PostLoginParams {
