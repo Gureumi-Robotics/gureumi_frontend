@@ -24,6 +24,7 @@ import MinusSvg from './svg/minus.svg?react';
 import TargetSvg from './svg/target.svg?react';
 import ExpandSvg from './svg/expand.svg?react';
 import ChevronDownSvg from './svg/chevron-down.svg?react';
+import ChevronRightSvg from './svg/chevron-right.svg?react';
 import DownloadSvg from './svg/download.svg?react';
 import CheckboxUncheckedSvg from './svg/checkbox-unchecked.svg?react';
 import CheckboxCheckedSvg from './svg/checkbox-checked.svg?react';
@@ -61,6 +62,7 @@ export const iconAssets = {
   target: TargetSvg,
   expand: ExpandSvg,
   chevronDown: ChevronDownSvg,
+  chevronRight: ChevronRightSvg,
   download: DownloadSvg,
   checkboxUnchecked: CheckboxUncheckedSvg,
   checkboxChecked: CheckboxCheckedSvg,
