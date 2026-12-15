@@ -10,7 +10,7 @@ const RECONNECT_DELAY_MS = 3 * 1000;
 export function connectRobotStatusSocket(
   onStatus: (status: JetsonStatus) => void,
   onConnectionChange: (status: ConnectionStatus) => void,
-  onRobotState?: (state: RobotState) => void,
+  onRobotState: (state: RobotState) => void,
 ) {
   let socket: WebSocket | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -50,7 +50,7 @@ export function connectRobotStatusSocket(
         onStatus(data.jetson_status);
 
         const robotState = parseRobotState(data);
-        if (robotState !== null) onRobotState?.(robotState);
+        if (robotState !== null) onRobotState(robotState);
       } catch (error) {
         console.error('[Jetson] JSON 변환 실패:', error);
       }

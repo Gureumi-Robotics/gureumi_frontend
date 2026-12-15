@@ -33,6 +33,7 @@ export function isHoldingControl(
   myUsername: string | undefined,
 ): boolean {
   const owner = getControlOwner(controlHolder, myUsername);
+  // 서버가 잠깐 null을 보낼 때 조작 화면이 잠겼다 풀리지 않도록 이전 상태 유지
   if (owner === 'none') return wasHolding;
   return owner === 'me';
 }
