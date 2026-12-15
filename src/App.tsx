@@ -7,6 +7,7 @@ import { LoginPage } from '@/pages/LoginPage';
 import { MainLayout } from '@/pages/MainLayout';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { RobotControlPage } from '@/pages/RobotControlPage';
+import { RobotLogPage } from '@/pages/RobotLogPage';
 
 export function App() {
   return (
@@ -27,7 +28,7 @@ export function App() {
             <Route path="/map" element={<PlaceholderPage title="지도 · 배달 경로" />} />
             <Route path="/delivery" element={<PlaceholderPage title="배달 작업" />} />
             <Route path="/notifications" element={<PlaceholderPage title="이상 상태 알림" />} />
-            <Route path="/logs" element={<PlaceholderPage title="로그 조회" />} />
+            <Route path="/logs" element={<RobotLogPage />} />
             <Route path="/users" element={<PlaceholderPage title="사용자 · 권한" />} />
           </Route>
         </Route>
