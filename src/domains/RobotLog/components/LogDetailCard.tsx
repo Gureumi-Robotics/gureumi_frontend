@@ -11,8 +11,18 @@ import { colors, focusRing, radius, space, strokeWeight, typography } from '@/st
 const SUMMARY_COUNT = 2;
 const RAW_TOGGLE_HEIGHT = 32;
 const RAW_LINE_HEIGHT = 14;
+const PLACEHOLDER_HEIGHT = 200;
 
-export function LogDetailCard({ log }: { log: RobotLog }) {
+interface Props {
+  log: RobotLog;
+}
+
+interface PlaceholderProps {
+  children: string;
+  height?: number;
+}
+
+export function LogDetailCard({ log }: Props) {
   const [rawOpen, setRawOpen] = useState(false);
   const severity = severities[log.severity];
 
@@ -39,13 +49,7 @@ export function LogDetailCard({ log }: { log: RobotLog }) {
   );
 }
 
-export function LogDetailPlaceholder({
-  children,
-  height = 200,
-}: {
-  children: string;
-  height?: number;
-}) {
+export function LogDetailPlaceholder({ children, height = PLACEHOLDER_HEIGHT }: PlaceholderProps) {
   return (
     <Placeholder aria-label="로그 상세" style={{ minHeight: height }}>
       {children}

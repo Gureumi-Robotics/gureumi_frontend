@@ -3,13 +3,6 @@ import { useArgs } from 'storybook/preview-api';
 import { fireEvent, fn, within } from 'storybook/test';
 import { DateTimeField } from './DateTimeField';
 
-const autoplay = { docs: { story: { autoplay: true } } };
-
-// pointerdown을 보내면 Docs의 다른 스토리 팝오버가 바깥 클릭으로 닫혀서 click만 보낸다
-const openPicker = async (canvasElement: HTMLElement) => {
-  fireEvent.click(within(canvasElement).getByRole('button', { name: /시작 일시/ }));
-};
-
 const meta = {
   title: 'Common/DateTimeField',
   component: DateTimeField,
@@ -42,6 +35,13 @@ const meta = {
 } satisfies Meta<typeof DateTimeField>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const autoplay = { docs: { story: { autoplay: true } } };
+
+// pointerdown을 보내면 Docs의 다른 스토리 팝오버가 바깥 클릭으로 닫혀서 click만 보낸다
+const openPicker = async (canvasElement: HTMLElement) => {
+  fireEvent.click(within(canvasElement).getByRole('button', { name: /시작 일시/ }));
+};
 
 export const Default: Story = {};
 export const DateStep: Story = {

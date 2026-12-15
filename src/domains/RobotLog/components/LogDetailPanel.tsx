@@ -7,7 +7,11 @@ import {
 import { STATE_MESSAGE_HEIGHT } from '@/domains/RobotLog/components/LogStateMessage';
 import type { RobotLogList } from '@/domains/RobotLog/hooks/useRobotLogList';
 
-export function LogDetailPanel({ list }: { list: RobotLogList }) {
+interface Props {
+  list: RobotLogList;
+}
+
+export function LogDetailPanel({ list }: Props) {
   if (list.status === 'loading') {
     return (
       <>
