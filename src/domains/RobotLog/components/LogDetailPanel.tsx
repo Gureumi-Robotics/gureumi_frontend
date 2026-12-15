@@ -32,7 +32,7 @@ export function LogDetailPanel({ list }: { list: RobotLogList }) {
       {selected.adjacent && (
         <AdjacentLogsCard
           logs={selected.adjacent}
-          // shortcut: 지금 페이지에 있는 로그만 고를 수 있다, 다른 페이지로 이동은 API 방식이 정해지면 추가
+          // TODO: 지금 페이지에 있는 로그만 고를 수 있다, 다른 페이지로 이동은 API 방식이 정해지면 추가
           isSelectable={(adjacent) => list.logs.some((log) => log.id === adjacent.id)}
           onSelect={(log) => list.selectLog(log.id)}
         />

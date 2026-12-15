@@ -81,7 +81,7 @@ export function RobotLogTable({ logs, expandedId, onToggle }: Props) {
                         <LogDetailList details={log.details} layout="grid" />
                         {log.replay && (
                           <PanelFooter>
-                            {/* shortcut: 리플레이 화면이 생기면 연결 */}
+                            {/* TODO: 리플레이 화면이 생기면 연결 */}
                             <Button variant="link" size="small" disabled>
                               주행 리플레이 보기
                             </Button>

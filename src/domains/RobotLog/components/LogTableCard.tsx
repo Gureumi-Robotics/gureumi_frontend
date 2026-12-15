@@ -10,7 +10,7 @@ import type { RobotLogList } from '@/domains/RobotLog/hooks/useRobotLogList';
 import { logCategories, type LogCategoryFilter } from '@/domains/RobotLog/remotes/robotLogs';
 import { colors, space, typography } from '@/styles/tokens';
 
-// shortcut: 시안에 '10개씩'만 있음, 기획 확정되면 추가
+// TODO: 시안에 '10개씩'만 있음, 기획 확정되면 추가
 const pageSizeOptions = [10];
 const categoryFilters: LogCategoryFilter[] = ['all', ...logCategories];
 
