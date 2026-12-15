@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import styled from '@emotion/styled';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { authQuery } from '@/domains/Auth/hooks/authQuery';
@@ -6,16 +5,9 @@ import { ModeSwitchButton } from '@/domains/Robot/components/ModeSwitchButton';
 import { RemoteControl } from '@/domains/Robot/components/RemoteControl';
 import { RobotStatusText } from '@/domains/Robot/components/RobotStatusText';
 import { useRobotControl } from '@/domains/Robot/hooks/useRobotControl';
-import {
-  getControlOwner,
-  isHoldingControl,
-  type RobotState,
-} from '@/domains/Robot/remotes/robotState';
-import {
-  connectRobotStatusSocket,
-  type ConnectionStatus,
-  type JetsonStatus,
-} from '@/domains/Robot/remotes/robotStatusSocket';
+import { getControlOwner } from '@/domains/Robot/remotes/robotState';
+import type { ConnectionStatus } from '@/domains/Robot/remotes/robotStatusSocket';
+import { useRobotStatusStore } from '@/domains/Robot/stores/robotStatusStore';
 
 const connectionLabels: Record<ConnectionStatus, string> = {
   connecting: '연결 중',
@@ -24,30 +16,12 @@ const connectionLabels: Record<ConnectionStatus, string> = {
 };
 
 export function RobotControlPage() {
-  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('connecting');
-  const [jetsonStatus, setJetsonStatus] = useState<JetsonStatus | null>(null);
-  const [robotState, setRobotState] = useState<RobotState | null>(null);
-  const [holdingControl, setHoldingControl] = useState(false);
+  const connectionStatus = useRobotStatusStore((state) => state.connectionStatus);
+  const jetsonStatus = useRobotStatusStore((state) => state.jetsonStatus);
+  const robotState = useRobotStatusStore((state) => state.robotState);
+  const holdingControl = useRobotStatusStore((state) => state.holdingControl);
   const { data: user } = useSuspenseQuery(authQuery.me());
   const username = user?.username;
-
-  useEffect(
-    () =>
-      connectRobotStatusSocket(
-        setJetsonStatus,
-        (status) => {
-          setConnectionStatus(status);
-          if (status !== 'connected') setJetsonStatus(null);
-        },
-        (state) => {
-          setRobotState(state);
-          setHoldingControl((wasHolding) =>
-            isHoldingControl(wasHolding, state.controlHolder, username),
-          );
-        },
-      ),
-    [username],
-  );
 
   const serverOwner = robotState && getControlOwner(robotState.controlHolder, username);
   const control = useRobotControl(serverOwner !== null && serverOwner !== 'other');
