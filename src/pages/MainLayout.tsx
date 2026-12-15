@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Outlet } from 'react-router';
+import { matchPath, Outlet, useLocation } from 'react-router';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { AppLayout, LAYOUT_MIN_WIDTH } from '@/components/Layout/AppLayout';
 import { Sidebar, type NavigationGroup } from '@/components/Layout/Sidebar';
+import { TopBar } from '@/components/Layout/TopBar';
 import { authKeys, authQuery } from '@/domains/Auth/hooks/authQuery';
 import { postLogout, type Role } from '@/domains/Auth/remotes/auth';
 
@@ -45,6 +46,7 @@ export function MainLayout() {
   const [collapsed, setCollapsed] = useState(
     () => window.matchMedia(SIDEBAR_COLLAPSE_QUERY).matches,
   );
+  const { pathname } = useLocation();
   const { data: user } = useSuspenseQuery(authQuery.me());
   const name = user?.name ?? '';
   const queryClient = useQueryClient();
@@ -52,6 +54,10 @@ export function MainLayout() {
     mutationFn: postLogout,
     onSuccess: () => queryClient.setQueryData(authKeys.me, null),
   });
+
+  const currentMenu = navigationGroups
+    .flatMap((group) => group.items.map((item) => ({ group: group.label, ...item })))
+    .find((item) => matchPath({ path: item.to, end: false }, pathname));
 
   // 창 크기가 기준을 넘나들 때만 자동으로 맞춤. 그 사이 직접 토글은 유지
   useEffect(() => {
@@ -76,7 +82,16 @@ export function MainLayout() {
           onLogout={() => logout.mutate()}
         />
       }
-      topBar={null}
+      topBar={
+        <TopBar
+          title={currentMenu?.label ?? ''}
+          breadcrumb={currentMenu && `${currentMenu.group} / ${currentMenu.label}`}
+          // 서버 연결·알림 데이터 연결 전 임시값
+          connected
+          notificationCount={0}
+          onNotifications={() => {}}
+        />
+      }
     >
       <Outlet />
     </AppLayout>

@@ -59,7 +59,6 @@ export function RobotControlPage() {
 
   return (
     <Panel>
-      <Title>호기 관제</Title>
       <div role="status">
         <StatusText>서버 연결: {connectionLabels[connectionStatus]}</StatusText>
         <StatusText>Jetson 신호: {signalText}</StatusText>
@@ -85,11 +84,6 @@ const Panel = styled.div`
   border: 1px solid #e0e4e9;
   border-radius: 12px;
   background: white;
-`;
-
-const Title = styled.h1`
-  margin: 0 0 24px;
-  font-size: 22px;
 `;
 
 const StatusText = styled.p`
