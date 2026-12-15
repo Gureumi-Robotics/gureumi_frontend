@@ -4,6 +4,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { AppLayout } from '@/components/Layout/AppLayout';
 import { Sidebar, type NavigationGroup } from '@/components/Layout/Sidebar';
 import { authQuery } from '@/domains/Auth/hooks/authQuery';
+import type { Role } from '@/domains/Auth/remotes/auth';
 
 const navigationGroups: NavigationGroup[] = [
   {
@@ -31,12 +32,16 @@ const navigationGroups: NavigationGroup[] = [
   },
 ];
 
-const TEMP_ROLE = 'admin';
+const roleLabels: Record<Role, string> = {
+  admin: '관리자',
+  operator: '운영자',
+  viewer: '조회자',
+};
 
 export function MainLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const { data: user } = useSuspenseQuery(authQuery.me());
-  const username = user?.username ?? '';
+  const name = user?.name ?? '';
 
   return (
     <AppLayout
@@ -45,7 +50,11 @@ export function MainLayout() {
           groups={navigationGroups}
           collapsed={collapsed}
           onToggle={() => setCollapsed((prev) => !prev)}
-          user={{ name: username, role: TEMP_ROLE, initial: username.charAt(0).toUpperCase() }}
+          user={{
+            name,
+            role: user ? roleLabels[user.role] : '',
+            initial: name.charAt(0).toUpperCase(),
+          }}
         />
       }
       topBar={null}
