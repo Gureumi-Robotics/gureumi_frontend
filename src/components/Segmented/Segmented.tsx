@@ -11,12 +11,19 @@ interface Props<T extends string> {
   value: T;
   options: readonly Option<T>[];
   onChange: (value: T) => void;
+  className?: string;
 }
 
-export function Segmented<T extends string>({ label, value, options, onChange }: Props<T>) {
+export function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  className,
+}: Props<T>) {
   const name = useId();
   return (
-    <Root role="radiogroup" aria-label={label}>
+    <Root role="radiogroup" aria-label={label} className={className}>
       {options.map((option) => (
         <Item key={option.value}>
           <input
