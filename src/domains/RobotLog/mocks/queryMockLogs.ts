@@ -7,27 +7,6 @@ import type {
 
 const MINUTE_MS = 60 * 1000;
 
-// TODO: 목업 로그에 날짜가 없어 오늘 로그로 본다
-function matchesConditions(log: RobotLog, conditions: RobotLogConditions, today: Date) {
-  const [hour, minute, second] = log.time.split(':').map(Number);
-  const occurredAt = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-    hour,
-    minute,
-    second,
-  );
-  return (
-    (conditions.unit === 'all' || log.unit === conditions.unit) &&
-    (conditions.severity === 'all' || log.severity === conditions.severity) &&
-    (log.content.includes(conditions.keyword) || (log.user ?? '').includes(conditions.keyword)) &&
-    occurredAt >= conditions.start &&
-    // 종료 일시는 분 단위라 그 분이 끝날 때까지 포함한다
-    occurredAt.getTime() < conditions.end.getTime() + MINUTE_MS
-  );
-}
-
 // 서버가 할 일(조건 필터, 종류별 건수, 종류 필터, 페이지 자르기)을 흉내 낸다
 export function queryMockLogs(
   logs: RobotLog[],
@@ -47,4 +26,25 @@ export function queryMockLogs(
     total: inCategory.length,
     categoryCounts,
   };
+}
+
+// TODO: 목업 로그에 날짜가 없어 오늘 로그로 본다
+function matchesConditions(log: RobotLog, conditions: RobotLogConditions, today: Date) {
+  const [hour, minute, second] = log.time.split(':').map(Number);
+  const occurredAt = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+    hour,
+    minute,
+    second,
+  );
+  return (
+    (conditions.unit === 'all' || log.unit === conditions.unit) &&
+    (conditions.severity === 'all' || log.severity === conditions.severity) &&
+    (log.content.includes(conditions.keyword) || (log.user ?? '').includes(conditions.keyword)) &&
+    occurredAt >= conditions.start &&
+    // 종료 일시는 분 단위라 그 분이 끝날 때까지 포함한다
+    occurredAt.getTime() < conditions.end.getTime() + MINUTE_MS
+  );
 }

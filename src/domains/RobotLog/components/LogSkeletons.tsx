@@ -5,15 +5,6 @@ import { LOG_ROW_HEIGHT, logTableColumns } from '@/domains/RobotLog/constants/lo
 import { colors, radius, space } from '@/styles/tokens';
 
 const contentWidths = [160, 197, 153, 190, 245, 182, 219, 256, 171, 208];
-const getRowBones = (contentWidth: number) => [
-  { width: 24, height: 24 },
-  { width: 34 },
-  { width: 25 },
-  { width: 39, height: 24 },
-  { width: contentWidth },
-  { width: 49 },
-  { width: 87 },
-];
 const detailWidths = [
   [52, 96],
   [65, 137],
@@ -83,6 +74,18 @@ export function AdjacentLogsSkeleton() {
       ))}
     </Card>
   );
+}
+
+function getRowBones(contentWidth: number) {
+  return [
+    { width: 24, height: 24 },
+    { width: 34 },
+    { width: 25 },
+    { width: 39, height: 24 },
+    { width: contentWidth },
+    { width: 49 },
+    { width: 87 },
+  ];
 }
 
 const pulse = keyframes`50% { opacity: 0.5; }`;

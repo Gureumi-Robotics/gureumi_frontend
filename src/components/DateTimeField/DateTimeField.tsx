@@ -48,6 +48,26 @@ interface Props extends Range {
   disabled?: boolean;
 }
 
+interface CalendarPanelProps extends Range {
+  value: Date;
+  onPick: (day: Date) => void;
+}
+
+interface TimePanelProps extends Range {
+  value: Date;
+  onChange: (value: Date) => void;
+  onBack: () => void;
+  onConfirm: () => void;
+}
+
+interface TimeColumnProps {
+  label: string;
+  values: number[];
+  selected: number;
+  isDisabled: (value: number) => boolean;
+  onPick: (value: number) => void;
+}
+
 export function DateTimeField({ label, value, onChange, min, max, disabled }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -110,11 +130,6 @@ export function DateTimeField({ label, value, onChange, min, max, disabled }: Pr
   );
 }
 
-interface CalendarPanelProps extends Range {
-  value: Date;
-  onPick: (day: Date) => void;
-}
-
 function CalendarPanel({ value, min, max, onPick }: CalendarPanelProps) {
   const [month, setMonth] = useState(() => new Date(value.getFullYear(), value.getMonth(), 1));
   const moveMonth = (offset: number) =>
@@ -160,13 +175,6 @@ function CalendarPanel({ value, min, max, onPick }: CalendarPanelProps) {
   );
 }
 
-interface TimePanelProps extends Range {
-  value: Date;
-  onChange: (value: Date) => void;
-  onBack: () => void;
-  onConfirm: () => void;
-}
-
 function TimePanel({ value, min, max, onChange, onBack, onConfirm }: TimePanelProps) {
   return (
     <>
@@ -205,14 +213,6 @@ function TimePanel({ value, min, max, onChange, onBack, onConfirm }: TimePanelPr
       </Footer>
     </>
   );
-}
-
-interface TimeColumnProps {
-  label: string;
-  values: number[];
-  selected: number;
-  isDisabled: (value: number) => boolean;
-  onPick: (value: number) => void;
 }
 
 function TimeColumn({ label, values, selected, isDisabled, onPick }: TimeColumnProps) {

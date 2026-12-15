@@ -1,10 +1,10 @@
 import type { RobotLogConditions } from '@/domains/RobotLog/remotes/robotLogs';
 
-export type Period = 'hour' | 'today' | 'week' | 'custom';
-export type LogFilter = RobotLogConditions & { period: Period };
-
 const HOUR_MS = 60 * 60 * 1000;
 const WEEK_DAYS = 7;
+
+export type Period = 'hour' | 'today' | 'week' | 'custom';
+export type LogFilter = RobotLogConditions & { period: Period };
 
 export function getPeriodRange(period: Exclude<Period, 'custom'>, now: Date) {
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -21,19 +21,23 @@ export function getPeriodRange(period: Exclude<Period, 'custom'>, now: Date) {
   return { start: weekStart, end: endOfToday };
 }
 
-export const createLogFilter = (now: Date): LogFilter => ({
-  unit: 'all',
-  severity: 'all',
-  keyword: '',
-  period: 'today',
-  ...getPeriodRange('today', now),
-});
+export function createLogFilter(now: Date): LogFilter {
+  return {
+    unit: 'all',
+    severity: 'all',
+    keyword: '',
+    period: 'today',
+    ...getPeriodRange('today', now),
+  };
+}
 
 // 기간은 시작·종료 일시를 채우는 프리셋이라 조회 조건에서는 뺀다
-export const toConditions = ({ unit, severity, keyword, start, end }: LogFilter) => ({
+export function toConditions({
   unit,
   severity,
   keyword,
   start,
   end,
-});
+}: LogFilter): RobotLogConditions {
+  return { unit, severity, keyword, start, end };
+}

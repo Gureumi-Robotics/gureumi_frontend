@@ -4,10 +4,10 @@ import { robotLogQuery } from '@/domains/RobotLog/hooks/robotLogQuery';
 import type { LogCategoryFilter } from '@/domains/RobotLog/remotes/robotLogs';
 import { createLogFilter, toConditions } from '@/domains/RobotLog/utils/logFilter';
 
+const DEFAULT_PAGE_SIZE = 10;
+
 export type LogListStatus = 'loading' | 'error' | 'empty' | 'ready';
 export type RobotLogList = ReturnType<typeof useRobotLogList>;
-
-const DEFAULT_PAGE_SIZE = 10;
 
 export function useRobotLogList() {
   const [draft, setDraft] = useState(() => createLogFilter(new Date()));
