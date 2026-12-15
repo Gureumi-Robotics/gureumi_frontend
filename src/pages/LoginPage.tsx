@@ -3,14 +3,32 @@ import styled from '@emotion/styled';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { useNavigate } from 'react-router';
+import { Button } from '@/components/Button/Button';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
+import { Icon } from '@/components/Icon/Icon';
+import { TextField } from '@/components/TextField/TextField';
 import { authKeys } from '@/domains/Auth/hooks/authQuery';
 import { postLogin } from '@/domains/Auth/remotes/auth';
+import { colors, space, typography } from '@/styles/tokens';
+
+const REMEMBERED_USERNAME_KEY = 'gureumi.rememberedUsername';
+const NETWORK_ERROR_MESSAGE = '네트워크 연결이 원활하지 않습니다. 잠시 후 다시 시도해 주세요.';
 
 export function LoginPage() {
-  const [username, setUsername] = useState('');
+  const [username, setUsername] = useState(
+    () => localStorage.getItem(REMEMBERED_USERNAME_KEY) ?? '',
+  );
   const [password, setPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
+  const [rememberId, setRememberId] = useState(
+    () => localStorage.getItem(REMEMBERED_USERNAME_KEY) !== null,
+  );
+  const [showPassword, setShowPassword] = useState(false);
+  const [usernameError, setUsernameError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [formError, setFormError] = useState('');
+
   const navigate = useNavigate();
+
   const queryClient = useQueryClient();
   const login = useMutation({
     mutationFn: postLogin,
@@ -19,111 +37,199 @@ export function LoginPage() {
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setErrorMessage('');
+    setUsernameError('');
+    setPasswordError('');
+    setFormError('');
+
+    let hasFieldError = false;
+    if (!username) {
+      setUsernameError('아이디를 입력해 주세요.');
+      hasFieldError = true;
+    }
+    if (!password) {
+      setPasswordError('비밀번호를 입력해 주세요.');
+      hasFieldError = true;
+    }
+    if (hasFieldError) return;
 
     try {
       await login.mutateAsync({ username, password });
+      if (rememberId) localStorage.setItem(REMEMBERED_USERNAME_KEY, username);
+      else localStorage.removeItem(REMEMBERED_USERNAME_KEY);
       navigate('/', { replace: true });
     } catch (error) {
-      const detail = isAxiosError(error) ? error.response?.data?.detail : null;
-      setErrorMessage(typeof detail === 'string' ? detail : '로그인에 실패했습니다.');
+      if (isAxiosError(error) && error.response) {
+        const detail = error.response.data?.detail;
+        setFormError(typeof detail === 'string' ? detail : '로그인에 실패했습니다.');
+      } else {
+        setFormError(NETWORK_ERROR_MESSAGE);
+      }
     }
   };
 
   return (
     <Screen>
-      <Form onSubmit={handleSubmit}>
-        <Title>로그인</Title>
+      <BrandPanel />
+      <FormSection>
+        <Form onSubmit={handleSubmit}>
+          <Header>
+            <Title>로그인</Title>
+            <Subtitle>등록된 계정 정보를 입력해 주세요.</Subtitle>
+          </Header>
 
-        <Field>
-          아이디
-          <Input
-            name="username"
-            autoComplete="username"
-            required
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            placeholder="아이디를 입력해주세요"
-          />
-        </Field>
+          <InputGroup>
+            <TextField
+              name="username"
+              autoComplete="username"
+              placeholder="아이디"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              error={usernameError}
+            />
+            <TextField
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              placeholder="비밀번호"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              error={passwordError}
+              trailingIcon={
+                <PasswordToggle
+                  type="button"
+                  aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                >
+                  <Icon name={showPassword ? 'eye' : 'eyeOff'} />
+                </PasswordToggle>
+              }
+            />
+            <RememberRow>
+              <Checkbox checked={rememberId} onChange={setRememberId} aria-label="아이디 저장" />
+              아이디 저장
+            </RememberRow>
+          </InputGroup>
 
-        <Field>
-          비밀번호
-          <Input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder="비밀번호를 입력해주세요"
-          />
-        </Field>
+          {formError && <FormMessage role="alert">{formError}</FormMessage>}
 
-        {errorMessage && <ErrorText role="alert">{errorMessage}</ErrorText>}
-
-        <SubmitButton type="submit" disabled={login.isPending}>
-          {login.isPending ? '로그인 중...' : '로그인'}
-        </SubmitButton>
-      </Form>
+          <ActionGroup>
+            <Button type="submit" variant="primary" size="large" loading={login.isPending}>
+              로그인
+            </Button>
+            <HelperRow>
+              <span>비밀번호를 분실하셨나요?</span>
+              <AdminLink>관리자 문의</AdminLink>
+            </HelperRow>
+          </ActionGroup>
+        </Form>
+      </FormSection>
     </Screen>
   );
 }
 
 const Screen = styled.main`
-  min-height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 24px;
+  display: flex;
+  gap: 10px;
+  min-height: 100dvh;
+  padding: ${space[16]}px;
+  background: ${colors.bg.surface};
+`;
+
+const BrandPanel = styled.div`
+  flex: 1 0 0;
+  min-width: 0;
+  border-radius: 32px;
+  padding: 32px;
+  background: center / cover no-repeat url('/images/login-brand-panel.png');
+`;
+
+const FormSection = styled.div`
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 140px;
 `;
 
 const Form = styled.form`
-  width: 100%;
-  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  width: 350px;
+`;
+
+// 폼 헤더
+const Header = styled.div`
   display: grid;
-  gap: 16px;
-  padding: 28px;
-  border: 1px solid #e0e4e9;
-  border-radius: 12px;
-  background: white;
+  gap: ${space[12]}px;
 `;
 
 const Title = styled.h1`
-  margin: 0 0 8px;
-  font-size: 22px;
-`;
-
-const Field = styled.label`
-  display: grid;
-  gap: 6px;
-  font-size: 14px;
-`;
-
-const Input = styled.input`
-  height: 44px;
-  padding: 0 12px;
-  border: 1px solid #d5dae1;
-  border-radius: 8px;
-  font-size: 16px;
-`;
-
-const ErrorText = styled.p`
   margin: 0;
-  color: #e5484d;
-  font-size: 14px;
+  ${typography.headingLg};
+  color: ${colors.text.primary};
 `;
 
-const SubmitButton = styled.button`
-  height: 48px;
-  margin-top: 8px;
-  border: 0;
-  border-radius: 8px;
-  background: #242b34;
-  color: white;
-  cursor: pointer;
+const Subtitle = styled.p`
+  margin: 0;
+  ${typography.bodyMd};
+  color: ${colors.text.secondary};
+`;
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: default;
+// 입력 영역
+const InputGroup = styled.div`
+  display: grid;
+  gap: ${space[16]}px;
+`;
+
+const PasswordToggle = styled.button`
+  display: flex;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: ${colors.text.secondary};
+  cursor: pointer;
+`;
+
+const RememberRow = styled.label`
+  display: flex;
+  align-items: center;
+  gap: ${space[8]}px;
+  ${typography.bodyMd};
+  color: ${colors.text.secondary};
+  cursor: pointer;
+`;
+
+const FormMessage = styled.p`
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: ${colors.error.fg};
+`;
+
+const ActionGroup = styled.div`
+  display: grid;
+  gap: 32px;
+  justify-items: center;
+
+  & > button {
+    width: 100%;
   }
+`;
+
+const HelperRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${space[8]}px;
+  font-size: 13px;
+  font-weight: 500;
+  color: ${colors.text.secondary};
+`;
+
+const AdminLink = styled.span`
+  padding: ${space[6]}px ${space[8]}px;
+  ${typography.bodyMd};
+  font-weight: 500;
+  color: ${colors.brand.primary};
 `;
