@@ -7,7 +7,7 @@ import type {
 
 const MINUTE_MS = 60 * 1000;
 
-// shortcut: 목업 로그에 날짜가 없어 오늘 로그로 본다
+// TODO: 목업 로그에 날짜가 없어 오늘 로그로 본다
 function matchesConditions(log: RobotLog, conditions: RobotLogConditions, today: Date) {
   const [hour, minute, second] = log.time.split(':').map(Number);
   const occurredAt = new Date(

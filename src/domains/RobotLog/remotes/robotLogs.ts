@@ -56,7 +56,7 @@ export interface RobotLogListResponse {
   categoryCounts: Partial<Record<LogCategory, number>>;
 }
 
-// shortcut: 가정한 응답 형식으로 목업을 돌려준다, API 나오면 apiClient 호출로 바꾸고 mocks 폴더를 지운다
+// TODO: 가정한 응답 형식으로 목업을 돌려준다, API 나오면 apiClient 호출로 바꾸고 mocks 폴더를 지운다
 export function fetchRobotLogs(query: RobotLogQuery): Promise<RobotLogListResponse> {
   return Promise.resolve(queryMockLogs(robotLogs, query, new Date()));
 }
