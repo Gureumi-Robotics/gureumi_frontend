@@ -19,7 +19,11 @@ export const focusRing = {
 export const iconSize = { sm: 16, md: 20, lg: 24 } as const;
 export const controlHeight = { sm: 28, md: 40, lg: 52 } as const;
 export const sidebarWidth = { expanded: 280, collapsed: 80 } as const;
-export const shadow = { sm: '0 1px 2px rgb(0 0 0 / 8%)' } as const;
+export const shadow = {
+  sm: '0 1px 2px rgb(0 0 0 / 8%)',
+  md: '0 6px 16px rgb(0 0 0 / 10%)',
+} as const;
+export const zIndex = { popover: 10 } as const;
 export const fontFamily =
   'Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 export const fontWeight = { regular: 400, medium: 500, semibold: 600 } as const;
