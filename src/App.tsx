@@ -4,6 +4,8 @@ import { Navigate, Outlet, Route, Routes } from 'react-router';
 import { authQuery } from '@/domains/Auth/hooks/authQuery';
 import { AppProviders } from '@/providers/AppProviders';
 import { LoginPage } from '@/pages/LoginPage';
+import { MainLayout } from '@/pages/MainLayout';
+import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { RobotControlPage } from '@/pages/RobotControlPage';
 
 export function App() {
@@ -17,7 +19,17 @@ export function App() {
             </Suspense>
           }
         >
-          <Route path="/" element={<RobotControlPage />} />
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<Navigate to="/control" replace />} />
+            <Route path="/dashboard" element={<PlaceholderPage title="대시보드" />} />
+            <Route path="/control" element={<RobotControlPage />} />
+            <Route path="/device" element={<PlaceholderPage title="장치 상태" />} />
+            <Route path="/map" element={<PlaceholderPage title="지도 · 배달 경로" />} />
+            <Route path="/delivery" element={<PlaceholderPage title="배달 작업" />} />
+            <Route path="/notifications" element={<PlaceholderPage title="이상 상태 알림" />} />
+            <Route path="/logs" element={<PlaceholderPage title="로그 조회" />} />
+            <Route path="/users" element={<PlaceholderPage title="사용자 · 권한" />} />
+          </Route>
         </Route>
         <Route path="/login" element={<LoginPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
