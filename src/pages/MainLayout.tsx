@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { AppLayout } from '@/components/Layout/AppLayout';
+import { AppLayout, LAYOUT_MIN_WIDTH } from '@/components/Layout/AppLayout';
 import { Sidebar, type NavigationGroup } from '@/components/Layout/Sidebar';
 import { authKeys, authQuery } from '@/domains/Auth/hooks/authQuery';
 import { postLogout, type Role } from '@/domains/Auth/remotes/auth';
@@ -32,6 +32,9 @@ const navigationGroups: NavigationGroup[] = [
   },
 ];
 
+// 최소 폭(1280px) 화면에서는 사이드바 접힘이 기본
+const SIDEBAR_COLLAPSE_QUERY = `(max-width: ${LAYOUT_MIN_WIDTH}px)`;
+
 const roleLabels: Record<Role, string> = {
   admin: '관리자',
   operator: '운영자',
@@ -39,7 +42,9 @@ const roleLabels: Record<Role, string> = {
 };
 
 export function MainLayout() {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(
+    () => window.matchMedia(SIDEBAR_COLLAPSE_QUERY).matches,
+  );
   const { data: user } = useSuspenseQuery(authQuery.me());
   const name = user?.name ?? '';
   const queryClient = useQueryClient();
@@ -47,6 +52,14 @@ export function MainLayout() {
     mutationFn: postLogout,
     onSuccess: () => queryClient.setQueryData(authKeys.me, null),
   });
+
+  // 창 크기가 기준을 넘나들 때만 자동으로 맞춤. 그 사이 직접 토글은 유지
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(SIDEBAR_COLLAPSE_QUERY);
+    const handleChange = (event: MediaQueryListEvent) => setCollapsed(event.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
 
   return (
     <AppLayout
