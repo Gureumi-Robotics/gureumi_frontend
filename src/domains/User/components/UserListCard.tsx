@@ -3,14 +3,16 @@ import styled from '@emotion/styled';
 import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
 import { CardHeader } from '@/components/CardHeader/CardHeader';
+import { Icon } from '@/components/Icon/Icon';
 import { Search } from '@/components/Search/Search';
 import { Segmented } from '@/components/Segmented/Segmented';
 import { roleLabels } from '@/domains/Auth/constants/role';
+import { roles } from '@/domains/Auth/remotes/auth';
 import { UserTable } from '@/domains/User/components/UserTable';
 import type { UserListItem } from '@/domains/User/remotes/users';
-import { colors, space, typography } from '@/styles/tokens';
+import { colors, iconSize, space, typography } from '@/styles/tokens';
 
-const userFilters = ['all', 'admin', 'operator', 'viewer', 'locked'] as const;
+const userFilters = ['all', ...roles, 'locked'] as const;
 type UserFilter = (typeof userFilters)[number];
 
 const filterLabels: Record<UserFilter, string> = {
@@ -52,6 +54,10 @@ export function UserListCard({ users, selectedId, onSelect }: Props) {
       />
       <Filters label="사용자 구분" value={filter} options={filterOptions} onChange={setFilter} />
       <UserTable users={visibleUsers} selectedId={selectedId} onSelect={onSelect} />
+      <Note>
+        <Icon name="info" size={iconSize.sm} />
+        잠김: 로그인 5회 실패 시 자동 잠금 · 해제는 관리자만
+      </Note>
     </Root>
   );
 }
@@ -91,4 +97,12 @@ const Filters = styled(Segmented<UserFilter>)`
   display: flex;
   gap: ${space[4]}px;
   padding: ${space[4]}px;
+`;
+const Note = styled.p`
+  display: flex;
+  align-items: center;
+  gap: ${space[8]}px;
+  margin: 0;
+  ${typography.caption};
+  color: ${colors.text.secondary};
 `;

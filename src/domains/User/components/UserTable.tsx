@@ -1,7 +1,6 @@
 import styled from '@emotion/styled';
 import { Tag } from '@/components/Tag/Tag';
-import { roleLabels } from '@/domains/Auth/constants/role';
-import type { Role } from '@/domains/Auth/remotes/auth';
+import { roleLabels, roleTones } from '@/domains/Auth/constants/role';
 import type { UserListItem } from '@/domains/User/remotes/users';
 import {
   colors,
@@ -19,12 +18,6 @@ const ROW_HEIGHT = 64;
 const SELECTED_BAR_WIDTH = 4;
 const COLUMN_WIDTHS = { wide: [104, 120, 128], compact: [88, 112, 96] } as const;
 const COMPACT_MAX_WIDTH = 480;
-
-const roleTones: Record<Role, Tone> = {
-  admin: 'processing',
-  operator: 'default',
-  viewer: 'default',
-};
 
 type AccountStatus = 'active' | 'locked' | 'neverLoggedIn';
 
