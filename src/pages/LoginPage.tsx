@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import { Button } from '@/components/Button/Button';
 import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Icon } from '@/components/Icon/Icon';
+import { LAYOUT_MAX_WIDTH, LAYOUT_MIN_WIDTH } from '@/components/Layout/AppLayout';
 import { TextField } from '@/components/TextField/TextField';
 import { authKeys } from '@/domains/Auth/hooks/authQuery';
 import { postLogin } from '@/domains/Auth/remotes/auth';
@@ -130,7 +131,10 @@ export function LoginPage() {
 const Screen = styled.main`
   display: flex;
   gap: 10px;
+  min-width: ${LAYOUT_MIN_WIDTH}px;
+  max-width: ${LAYOUT_MAX_WIDTH}px;
   min-height: 100dvh;
+  margin-inline: auto;
   padding: ${space[16]}px;
   background: ${colors.bg.surface};
 `;
