@@ -2,7 +2,7 @@ import { useState } from 'react';
 import styled from '@emotion/styled';
 import { CardHeader } from '@/components/CardHeader/CardHeader';
 import { Tag } from '@/components/Tag/Tag';
-import { LogCard } from '@/domains/RobotLog/components/LogCard';
+import { Card as BaseCard } from '@/components/Card/Card';
 import { LogDetailList } from '@/domains/RobotLog/components/LogDetailList';
 import { severities } from '@/domains/RobotLog/constants/log';
 import type { RobotLog } from '@/domains/RobotLog/remotes/robotLogs';
@@ -52,7 +52,7 @@ export function LogDetailPlaceholder({ children }: PlaceholderProps) {
   return <Placeholder aria-label="로그 상세">{children}</Placeholder>;
 }
 
-const Card = styled(LogCard)`
+const Card = styled(BaseCard)`
   flex: 1 1 0;
   min-height: ${MIN_HEIGHT}px;
   overflow-y: auto;
@@ -96,7 +96,7 @@ const RawData = styled.pre`
   line-height: ${RAW_LINE_HEIGHT}px;
   color: ${colors.text.secondary};
 `;
-const Placeholder = styled(LogCard)`
+const Placeholder = styled(BaseCard)`
   flex: 1;
   align-items: center;
   justify-content: center;

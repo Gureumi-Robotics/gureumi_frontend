@@ -1,6 +1,6 @@
 import { keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
-import { LogCard } from '@/domains/RobotLog/components/LogCard';
+import { Card as BaseCard } from '@/components/Card/Card';
 import { LOG_ROW_HEIGHT, logTableColumns } from '@/domains/RobotLog/constants/log';
 import { colors, radius, space } from '@/styles/tokens';
 
@@ -117,7 +117,7 @@ const Table = styled.table`
     padding: 0 ${space[16]}px;
   }
 `;
-const Card = styled(LogCard)`
+const Card = styled(BaseCard)`
   gap: ${space[8]}px;
 `;
 const DetailCard = styled(Card)`
