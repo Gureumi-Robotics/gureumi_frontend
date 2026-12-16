@@ -4,7 +4,6 @@ import {
   AdjacentLogsSkeleton,
   LogDetailSkeleton,
 } from '@/domains/RobotLog/components/LogSkeletons';
-import { STATE_MESSAGE_HEIGHT } from '@/domains/RobotLog/components/LogStateMessage';
 import type { RobotLogList } from '@/domains/RobotLog/hooks/useRobotLogList';
 
 interface Props {
@@ -21,11 +20,7 @@ export function LogDetailPanel({ list }: Props) {
     );
   }
   if (list.status !== 'ready') {
-    return (
-      <LogDetailPlaceholder height={STATE_MESSAGE_HEIGHT}>
-        표시할 상세 정보가 없습니다
-      </LogDetailPlaceholder>
-    );
+    return <LogDetailPlaceholder>표시할 상세 정보가 없습니다</LogDetailPlaceholder>;
   }
 
   const { selected } = list;

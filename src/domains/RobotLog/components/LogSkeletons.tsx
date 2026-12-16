@@ -45,7 +45,7 @@ export function LogTableSkeleton() {
 
 export function LogDetailSkeleton() {
   return (
-    <Card role="status" aria-label="로그 상세를 불러오는 중">
+    <DetailCard role="status" aria-label="로그 상세를 불러오는 중">
       <Row>
         <Bone style={{ width: 140, height: 24 }} />
         <Bone style={{ width: 40, height: 24 }} />
@@ -60,7 +60,7 @@ export function LogDetailSkeleton() {
         <Bone style={{ width: 92, height: 16 }} />
         <Bone style={{ width: 16, height: 16 }} />
       </Row>
-    </Card>
+    </DetailCard>
   );
 }
 
@@ -119,6 +119,11 @@ const Table = styled.table`
 `;
 const Card = styled(LogCard)`
   gap: ${space[8]}px;
+`;
+const DetailCard = styled(Card)`
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
 `;
 const Row = styled.div`
   display: flex;

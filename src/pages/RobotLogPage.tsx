@@ -8,6 +8,9 @@ import { space } from '@/styles/tokens';
 const DETAIL_PANEL_WIDTH = 440;
 // 1920 시안은 표와 상세를 나란히, 1280 시안은 아래로 쌓는다
 const SIDE_BY_SIDE_MIN_WIDTH = 1400;
+const OUTSIDE_HEIGHT = 200;
+const MIN_HEIGHT = 480;
+const FILL_HEIGHT = `max(${MIN_HEIGHT}px, calc(100dvh - ${OUTSIDE_HEIGHT}px))`;
 
 export function RobotLogPage() {
   const list = useRobotLogList();
@@ -34,18 +37,20 @@ const Page = styled.div`
 const Main = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  grid-template-rows: ${FILL_HEIGHT} ${MIN_HEIGHT}px;
   gap: ${space[12]}px;
   @container (min-width: ${SIDE_BY_SIDE_MIN_WIDTH}px) {
     grid-template-columns: minmax(0, 1fr) ${DETAIL_PANEL_WIDTH}px;
+    grid-template-rows: ${FILL_HEIGHT};
   }
 `;
 const Detail = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  grid-template-rows: minmax(0, 1fr);
   gap: ${space[12]}px;
   @container (min-width: ${SIDE_BY_SIDE_MIN_WIDTH}px) {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
   }
 `;
