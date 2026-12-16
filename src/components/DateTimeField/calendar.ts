@@ -1,5 +1,5 @@
 export const hours = Array.from({ length: 24 }, (_, index) => index);
-export const minutes = [0, 10, 20, 30, 40, 50];
+export const minutes = Array.from({ length: 60 }, (_, index) => index);
 
 export function pad(value: number) {
   return String(value).padStart(2, '0');
