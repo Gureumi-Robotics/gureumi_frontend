@@ -8,6 +8,7 @@ import { MainLayout } from '@/pages/MainLayout';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { RobotControlPage } from '@/pages/RobotControlPage';
 import { RobotLogPage } from '@/pages/RobotLogPage';
+import { UserPermissionPage } from '@/pages/UserPermissionPage';
 
 export function App() {
   return (
@@ -29,7 +30,7 @@ export function App() {
             <Route path="/delivery" element={<PlaceholderPage title="배달 작업" />} />
             <Route path="/notifications" element={<PlaceholderPage title="이상 상태 알림" />} />
             <Route path="/logs" element={<RobotLogPage />} />
-            <Route path="/users" element={<PlaceholderPage title="사용자 · 권한" />} />
+            <Route path="/users" element={<UserPermissionPage />} />
           </Route>
         </Route>
         <Route path="/login" element={<LoginPage />} />
