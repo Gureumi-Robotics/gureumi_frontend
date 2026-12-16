@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { CardHeader } from '@/components/CardHeader/CardHeader';
 import { Tag } from '@/components/Tag/Tag';
-import { LogCard } from '@/domains/RobotLog/components/LogCard';
+import { Card as BaseCard } from '@/components/Card/Card';
 import type { AdjacentLog } from '@/domains/RobotLog/remotes/robotLogs';
 import { colors, focusRing, space, strokeWeight, typography } from '@/styles/tokens';
 
@@ -35,7 +35,7 @@ export function AdjacentLogsCard({ logs, isSelectable, onSelect }: Props) {
   );
 }
 
-const Card = styled(LogCard)`
+const Card = styled(BaseCard)`
   min-height: 0;
   overflow-y: auto;
   gap: ${space[16]}px;
