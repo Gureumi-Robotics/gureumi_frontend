@@ -4,12 +4,17 @@ import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-q
 import { AppLayout, LAYOUT_MIN_WIDTH } from '@/components/Layout/AppLayout';
 import { Sidebar, type NavigationGroup } from '@/components/Layout/Sidebar';
 import { TopBar } from '@/components/Layout/TopBar';
+import { Tag } from '@/components/Tag/Tag';
 import { authKeys, authQuery } from '@/domains/Auth/hooks/authQuery';
 import { roleLabels } from '@/domains/Auth/constants/role';
 import { postLogout } from '@/domains/Auth/remotes/auth';
 import { useRobotStatusStore } from '@/domains/Robot/stores/robotStatusStore';
 
-const navigationGroups: NavigationGroup[] = [
+type MenuGroup = Omit<NavigationGroup, 'items'> & {
+  items: (NavigationGroup['items'][number] & { adminOnly?: boolean })[];
+};
+
+const navigationGroups: MenuGroup[] = [
   {
     label: '모니터링',
     items: [
@@ -30,12 +35,11 @@ const navigationGroups: NavigationGroup[] = [
     items: [
       { to: '/notifications', label: '이상 상태 알림', icon: 'bell' },
       { to: '/logs', label: '로그 조회', icon: 'list' },
-      { to: '/users', label: '사용자 · 권한', icon: 'users' },
+      { to: '/users', label: '사용자 · 권한', icon: 'users', adminOnly: true },
     ],
   },
 ];
 
-// 최소 폭(1280px) 화면에서는 사이드바 접힘이 기본
 const SIDEBAR_COLLAPSE_QUERY = `(max-width: ${LAYOUT_MIN_WIDTH}px)`;
 
 export function MainLayout() {
@@ -86,6 +90,7 @@ export function MainLayout() {
         <TopBar
           title={currentMenu?.label ?? ''}
           breadcrumb={currentMenu && `${currentMenu.group} / ${currentMenu.label}`}
+          roleTag={currentMenu?.adminOnly && <Tag tone="processing">관리자 전용</Tag>}
           connected={serverConnected}
           // 알림 데이터 연결 전 임시값
           notificationCount={0}
