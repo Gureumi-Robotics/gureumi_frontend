@@ -20,24 +20,26 @@ const adjacentWidths = [160, 240, 200];
 
 export function LogTableSkeleton() {
   return (
-    <Table role="status" aria-label="로그를 불러오는 중">
-      <colgroup>
-        {logTableColumns.map((width, index) => (
-          <col key={index} width={width ?? undefined} />
-        ))}
-      </colgroup>
-      <tbody>
-        {contentWidths.map((contentWidth, row) => (
-          <tr key={row}>
-            {getRowBones(contentWidth).map((bone, column) => (
-              <td key={column}>
-                <Bone style={bone} />
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </Table>
+    <TableArea role="status" aria-label="로그를 불러오는 중">
+      <Table>
+        <colgroup>
+          {logTableColumns.map((width, index) => (
+            <col key={index} width={width ?? undefined} />
+          ))}
+        </colgroup>
+        <tbody>
+          {contentWidths.map((contentWidth, row) => (
+            <tr key={row}>
+              {getRowBones(contentWidth).map((bone, column) => (
+                <td key={column}>
+                  <Bone style={bone} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </TableArea>
   );
 }
 
@@ -99,6 +101,12 @@ const Bone = styled.span`
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
+`;
+const TableArea = styled.div`
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
 `;
 const Table = styled.table`
   width: 100%;
