@@ -128,8 +128,11 @@ const Meta = styled.div`
     margin: 0;
   }
 `;
+// 공통 Button의 link 색보다 우선하도록 선택자 우선순위를 높임
 const ResetPasswordButton = styled(Button)`
-  height: auto;
-  ${typography.caption};
-  color: ${colors.error.fg};
+  && {
+    height: auto;
+    ${typography.caption};
+    color: ${colors.error.fg};
+  }
 `;
