@@ -60,6 +60,11 @@ export function Select<T extends string>({
           </option>
         ))}
       </Field>
+      <LongestLabel aria-hidden data-size={size}>
+        {options.map((option) => (
+          <span key={option.value}>{option.label}</span>
+        ))}
+      </LongestLabel>
       <Chevron name="chevron" size={CHEVRON_SIZE[size]} />
     </Root>
   );
@@ -67,7 +72,27 @@ export function Select<T extends string>({
 
 const Root = styled.div`
   position: relative;
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+`;
+// base-select는 선택한 값에 너비를 맞추므로, 옵션을 모두 안 보이게 깔아 가장 긴 옵션 너비를 유지한다
+const LongestLabel = styled.div`
+  grid-area: 1 / 1;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  padding: 0 ${CHEVRON_SPACE.md}px 0 ${space[12]}px;
+  border: solid transparent;
+  border-width: 0 ${strokeWeight[1]}px;
+  ${typography.bodyMd};
+  white-space: nowrap;
+  span {
+    display: block;
+  }
+  &[data-size='sm'] {
+    padding-right: ${CHEVRON_SPACE.sm}px;
+    ${typography.caption};
+  }
 `;
 const Chevron = styled(Icon)`
   position: absolute;
@@ -79,8 +104,10 @@ const Chevron = styled(Icon)`
 `;
 const Field = styled.select`
   appearance: none;
-  field-sizing: content;
-  min-width: 100%;
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
   height: ${controlHeight.md}px;
   padding: ${space[8]}px ${CHEVRON_SPACE.md}px ${space[8]}px ${space[12]}px;
   ${typography.bodyMd};
