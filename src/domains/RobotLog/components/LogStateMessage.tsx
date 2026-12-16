@@ -2,8 +2,6 @@ import styled from '@emotion/styled';
 import { Button } from '@/components/Button/Button';
 import { colors, radius, space, strokeWeight, typography } from '@/styles/tokens';
 
-export const STATE_MESSAGE_HEIGHT = 320;
-
 interface Props {
   title: string;
   description: string;
@@ -31,7 +29,6 @@ const Root = styled.div`
   align-items: center;
   justify-content: center;
   gap: ${space[12]}px;
-  min-height: ${STATE_MESSAGE_HEIGHT}px;
   border: ${strokeWeight[1]}px solid ${colors.border};
   border-radius: ${radius.lg}px;
   strong {

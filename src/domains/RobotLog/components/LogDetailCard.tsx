@@ -11,7 +11,7 @@ import { colors, focusRing, radius, space, strokeWeight, typography } from '@/st
 const SUMMARY_COUNT = 2;
 const RAW_TOGGLE_HEIGHT = 32;
 const RAW_LINE_HEIGHT = 14;
-const PLACEHOLDER_HEIGHT = 200;
+const MIN_HEIGHT = 200;
 
 interface Props {
   log: RobotLog;
@@ -19,7 +19,6 @@ interface Props {
 
 interface PlaceholderProps {
   children: string;
-  height?: number;
 }
 
 export function LogDetailCard({ log }: Props) {
@@ -49,16 +48,18 @@ export function LogDetailCard({ log }: Props) {
   );
 }
 
-export function LogDetailPlaceholder({ children, height = PLACEHOLDER_HEIGHT }: PlaceholderProps) {
-  return (
-    <Placeholder aria-label="로그 상세" style={{ minHeight: height }}>
-      {children}
-    </Placeholder>
-  );
+export function LogDetailPlaceholder({ children }: PlaceholderProps) {
+  return <Placeholder aria-label="로그 상세">{children}</Placeholder>;
 }
 
 const Card = styled(LogCard)`
+  flex: 1 1 0;
+  min-height: ${MIN_HEIGHT}px;
+  overflow-y: auto;
   gap: ${space[8]}px;
+  > * {
+    flex-shrink: 0;
+  }
 `;
 const Divider = styled.hr`
   width: 100%;
@@ -96,6 +97,7 @@ const RawData = styled.pre`
   color: ${colors.text.secondary};
 `;
 const Placeholder = styled(LogCard)`
+  flex: 1;
   align-items: center;
   justify-content: center;
   ${typography.bodyMd};

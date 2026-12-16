@@ -56,7 +56,7 @@ const Item = styled.label`
     width: 1px;
     height: 1px;
   }
-  span {
+  > span {
     display: block;
     padding: ${space[8]}px ${space[16]}px;
     ${typography.bodyMd};

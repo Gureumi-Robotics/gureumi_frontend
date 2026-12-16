@@ -36,6 +36,8 @@ export function AdjacentLogsCard({ logs, isSelectable, onSelect }: Props) {
 }
 
 const Card = styled(LogCard)`
+  min-height: 0;
+  overflow-y: auto;
   gap: ${space[16]}px;
 `;
 const List = styled.ul`
