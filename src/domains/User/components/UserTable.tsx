@@ -5,6 +5,7 @@ import { Tooltip } from '@/components/Tooltip/Tooltip';
 import { roleLabels, roleTones } from '@/domains/Auth/constants/role';
 import { roles, type Role } from '@/domains/Auth/remotes/auth';
 import type { UserListItem } from '@/domains/User/remotes/users';
+import { accountStatuses, getAccountStatus } from '@/domains/User/utils/accountStatus';
 import {
   colors,
   focusRing,
@@ -13,7 +14,6 @@ import {
   space,
   strokeWeight,
   typography,
-  type Tone,
 } from '@/styles/tokens';
 
 const HEADER_HEIGHT = 48;
@@ -23,14 +23,6 @@ const ROW_HEIGHT = 64;
 const SELECTED_BAR_WIDTH = 4;
 const COLUMN_WIDTHS = { wide: [104, 120, 128], compact: [88, 112, 96] } as const;
 const COMPACT_MAX_WIDTH = 480;
-
-type AccountStatus = 'active' | 'locked' | 'neverLoggedIn';
-
-const accountStatuses: Record<AccountStatus, { label: string; tone: Tone }> = {
-  active: { label: '활성', tone: 'success' },
-  locked: { label: '잠김', tone: 'error' },
-  neverLoggedIn: { label: '첫 로그인 전', tone: 'pending' },
-};
 
 const roleDescriptions: Record<Role, string> = {
   admin: '전체 기능 + 사용자 · 권한 관리, 알림 기준 수정',
@@ -114,12 +106,6 @@ export function UserTable({ users, selectedId, onSelect }: Props) {
       </Table>
     </Root>
   );
-}
-
-function getAccountStatus(user: UserListItem): AccountStatus {
-  if (user.locked_at !== null) return 'locked';
-  if (user.last_login_at === null) return 'neverLoggedIn';
-  return 'active';
 }
 
 function formatLastLogin(value: string | null) {
