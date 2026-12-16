@@ -1,5 +1,5 @@
 import type { Role } from '@/domains/Auth/remotes/auth';
-import { mockUserDetails, mockUsers } from '@/domains/User/mocks/users';
+import { getMockPermissions, mockUserDetails, mockUsers } from '@/domains/User/mocks/users';
 
 // GET /users
 export interface UserListItem {
@@ -33,4 +33,18 @@ export function fetchUsers() {
 export function fetchUser({ id }: FetchUserParams) {
   const user = mockUserDetails.find((detail) => detail.id === id);
   return user ? Promise.resolve(user) : Promise.reject(new Error('사용자를 찾을 수 없습니다.'));
+}
+
+// TODO: 백엔드 호기별 권한 API가 아직 없어 가정한 모양. API 확정 시 맞춰 수정
+export interface RobotPermission {
+  robot_id: string;
+  robot_name: string;
+  connected: boolean;
+  can_view: boolean;
+  can_control: boolean;
+}
+
+// TODO: API 확정 시 apiClient 호출로 바꾸고 mocks 폴더 삭제
+export function fetchUserPermissions({ id }: FetchUserParams) {
+  return Promise.resolve(getMockPermissions(id));
 }
