@@ -1,17 +1,21 @@
+import { useState } from 'react';
 import styled from '@emotion/styled';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Card } from '@/components/Card/Card';
 import { CardHeader } from '@/components/CardHeader/CardHeader';
+import { UserTable } from '@/domains/User/components/UserTable';
 import { userQuery } from '@/domains/User/hooks/userQuery';
 import { colors, space, typography } from '@/styles/tokens';
 
 export function UserPermissionPage() {
   const { data: users } = useSuspenseQuery(userQuery.list());
+  const [selectedId, setSelectedId] = useState(users[0]?.id ?? null);
 
   return (
     <Page>
       <Section aria-label="사용자 목록">
         <CardHeader title="사용자 목록" meta={<Count>{users.length}명</Count>} />
+        <UserTable users={users} selectedId={selectedId} onSelect={setSelectedId} />
       </Section>
       <Section aria-label="사용자 상세" />
     </Page>
