@@ -1,12 +1,20 @@
 import type { UserListItem } from '@/domains/User/remotes/users';
 
+// 오늘·어제 표시를 확인할 수 있도록 오늘 기준 날짜 생성
+function daysAgoAt(days: number, hours: number, minutes: number) {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  date.setHours(hours, minutes, 0, 0);
+  return date.toISOString();
+}
+
 export const mockUsers: UserListItem[] = [
   {
     id: 1,
     username: 'operator_a',
     name: '운영자 A',
     role: 'admin',
-    last_login_at: '2026-12-04T14:12:08+09:00',
+    last_login_at: daysAgoAt(0, 14, 12),
     locked_at: null,
   },
   {
@@ -14,7 +22,7 @@ export const mockUsers: UserListItem[] = [
     username: 'operator_b',
     name: '운영자 B',
     role: 'operator',
-    last_login_at: '2026-12-04T14:10:22+09:00',
+    last_login_at: daysAgoAt(0, 14, 10),
     locked_at: null,
   },
   {
@@ -22,7 +30,7 @@ export const mockUsers: UserListItem[] = [
     username: 'operator_c',
     name: '운영자 C',
     role: 'operator',
-    last_login_at: '2026-12-03T18:40:51+09:00',
+    last_login_at: daysAgoAt(1, 18, 40),
     locked_at: null,
   },
   {
@@ -30,7 +38,7 @@ export const mockUsers: UserListItem[] = [
     username: 'viewer_d',
     name: '관제 보조 D',
     role: 'viewer',
-    last_login_at: '2026-11-07T09:21:40+09:00',
+    last_login_at: daysAgoAt(39, 9, 21),
     locked_at: null,
   },
   {
@@ -38,8 +46,8 @@ export const mockUsers: UserListItem[] = [
     username: 'vendor_e',
     name: '외부 점검 E',
     role: 'viewer',
-    last_login_at: '2026-11-02T09:14:03+09:00',
-    locked_at: '2026-11-02T09:14:03+09:00',
+    last_login_at: daysAgoAt(44, 9, 14),
+    locked_at: daysAgoAt(44, 9, 14),
   },
   {
     id: 6,
