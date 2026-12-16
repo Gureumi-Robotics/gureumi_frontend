@@ -25,6 +25,7 @@ export function LogStateMessage({ title, description, action, onAction }: Props)
 
 const Root = styled.div`
   align-self: stretch;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;

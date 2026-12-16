@@ -13,6 +13,9 @@ import { colors, space, typography } from '@/styles/tokens';
 // TODO: 시안에 '10개씩'만 있음, 기획 확정되면 추가
 const pageSizeOptions = [10];
 const categoryFilters: LogCategoryFilter[] = ['all', ...logCategories];
+// 표 카드 밖에서 쓰는 세로 공간: 상단 바 72 + 필터 바 72 + 카드 간격 24 + 화면 위아래 여백 32
+const OUTSIDE_HEIGHT = 200;
+const MIN_HEIGHT = 480;
 
 interface Props {
   list: RobotLogList;
@@ -86,6 +89,7 @@ function Body({ list }: Props) {
 }
 
 const Root = styled(LogCard)`
+  height: max(${MIN_HEIGHT}px, calc(100dvh - ${OUTSIDE_HEIGHT}px));
   align-items: flex-end;
   gap: ${space[16]}px;
 `;

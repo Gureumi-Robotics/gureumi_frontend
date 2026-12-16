@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import styled from '@emotion/styled';
 import { Button } from '@/components/Button/Button';
 import { Icon } from '@/components/Icon/Icon';
@@ -27,8 +27,26 @@ interface Props {
 }
 
 export function RobotLogTable({ logs, expandedId, onToggle }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // 조회 결과가 바뀌면 맨 위부터 보여준다
+  useEffect(() => {
+    if (rootRef.current) rootRef.current.scrollTop = 0;
+  }, [logs]);
+
+  // 펼친 행과 상세가 표 안에서 가려지지 않을 만큼만 스크롤한다. scrollIntoView는 페이지까지 움직여서 쓰지 않는다
+  useEffect(() => {
+    const root = rootRef.current;
+    const row = root?.querySelector<HTMLElement>('tr[data-expanded]');
+    const panel = row?.nextElementSibling;
+    if (!root || !row || !(panel instanceof HTMLElement)) return;
+    const rowTop = row.offsetTop - HEADER_HEIGHT;
+    const panelBottom = panel.offsetTop + panel.offsetHeight - root.clientHeight;
+    root.scrollTop = Math.min(rowTop, Math.max(root.scrollTop, panelBottom));
+  }, [logs, expandedId]);
+
   return (
-    <Root>
+    <Root ref={rootRef}>
       <Table>
         <colgroup>
           {logTableColumns.map((width, index) => (
@@ -101,8 +119,10 @@ export function RobotLogTable({ logs, expandedId, onToggle }: Props) {
 }
 
 const Root = styled.div`
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  overflow: hidden;
+  overflow-y: auto;
   border: ${strokeWeight[1]}px solid ${colors.divider};
   border-radius: ${radius.md}px;
 `;
@@ -126,9 +146,12 @@ const Table = styled.table`
   }
   thead tr {
     height: ${HEADER_HEIGHT}px;
-    background: ${colors.bg.page};
   }
   th {
+    position: sticky;
+    top: 0;
+    background: ${colors.bg.page};
+    box-shadow: inset 0 -${strokeWeight[1]}px ${colors.divider};
     font-weight: ${fontWeight.semibold};
     color: ${colors.text.secondary};
   }
