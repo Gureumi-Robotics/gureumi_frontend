@@ -30,6 +30,8 @@ import {
 } from './calendar';
 
 const PICKER_WIDTH = 250;
+const PICKER_HEIGHT = 304;
+const MONTH_LABEL_WIDTH = 90;
 const DAY_SIZE = 32;
 const TIME_ITEM_HEIGHT = 32;
 const TIME_LIST_HEIGHT = 170;
@@ -254,6 +256,7 @@ const Trigger = styled.button`
   border-radius: ${radius.md}px;
   background: ${colors.bg.page};
   ${typography.bodyMd};
+  font-variant-numeric: tabular-nums;
   color: ${colors.text.primary};
   white-space: nowrap;
   cursor: pointer;
@@ -275,6 +278,7 @@ const Popover = styled.div`
   left: 0;
   z-index: ${zIndex.popover};
   width: ${PICKER_WIDTH}px;
+  height: ${PICKER_HEIGHT}px;
   border: ${strokeWeight[1]}px solid ${colors.border};
   border-radius: ${radius.md}px;
   background: ${colors.bg.surface};
@@ -293,6 +297,7 @@ const Header = styled.div`
   align-items: center;
   gap: ${space[4]}px;
   strong {
+    min-width: ${MONTH_LABEL_WIDTH}px;
     ${typography.bodyLg};
     font-weight: ${fontWeight.semibold};
   }
