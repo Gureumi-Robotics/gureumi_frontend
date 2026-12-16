@@ -1,6 +1,7 @@
 import { apiClient } from '@/remotes/apiClient';
 
-export type Role = 'admin' | 'operator' | 'viewer';
+export const roles = ['admin', 'operator', 'viewer'] as const;
+export type Role = (typeof roles)[number];
 
 export interface User {
   id: number;
