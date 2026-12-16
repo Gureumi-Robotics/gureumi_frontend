@@ -1,6 +1,9 @@
 import styled from '@emotion/styled';
+import { Icon } from '@/components/Icon/Icon';
 import { Tag } from '@/components/Tag/Tag';
+import { Tooltip } from '@/components/Tooltip/Tooltip';
 import { roleLabels, roleTones } from '@/domains/Auth/constants/role';
+import { roles, type Role } from '@/domains/Auth/remotes/auth';
 import type { UserListItem } from '@/domains/User/remotes/users';
 import {
   colors,
@@ -14,6 +17,8 @@ import {
 } from '@/styles/tokens';
 
 const HEADER_HEIGHT = 48;
+const HELP_ICON_SIZE = 14;
+const INNER_RADIUS = radius.md - strokeWeight[1];
 const ROW_HEIGHT = 64;
 const SELECTED_BAR_WIDTH = 4;
 const COLUMN_WIDTHS = { wide: [104, 120, 128], compact: [88, 112, 96] } as const;
@@ -25,6 +30,12 @@ const accountStatuses: Record<AccountStatus, { label: string; tone: Tone }> = {
   active: { label: '활성', tone: 'success' },
   locked: { label: '잠김', tone: 'error' },
   neverLoggedIn: { label: '첫 로그인 전', tone: 'pending' },
+};
+
+const roleDescriptions: Record<Role, string> = {
+  admin: '전체 기능 + 사용자 · 권한 관리, 알림 기준 수정',
+  operator: '권한 받은 호기의 조회 · 원격 조작 · 경로 변경 · 작업 배정',
+  viewer: '권한 받은 호기의 조회만 (조작 버튼 비활성)',
 };
 
 interface Props {
@@ -46,7 +57,24 @@ export function UserTable({ users, selectedId, onSelect }: Props) {
         <thead>
           <tr>
             <th>이름 · 아이디</th>
-            <th>역할</th>
+            <th data-help>
+              <HeaderWithHelp>
+                역할
+                <Tooltip label="역할 안내" trigger={<Icon name="info" size={HELP_ICON_SIZE} />}>
+                  <RoleGuide>
+                    {roles.map((role) => (
+                      <div key={role}>
+                        <dt>
+                          <Tag tone={roleTones[role]}>{roleLabels[role]}</Tag>
+                        </dt>
+                        <dd>{roleDescriptions[role]}</dd>
+                      </div>
+                    ))}
+                  </RoleGuide>
+                  <RoleGuideNote>세부 기능은 백엔드와 정리 예정</RoleGuideNote>
+                </Tooltip>
+              </HeaderWithHelp>
+            </th>
             <th>상태</th>
             <th>마지막 로그인</th>
           </tr>
@@ -123,7 +151,6 @@ function isSameDay(a: Date, b: Date) {
 
 const Root = styled.div`
   container-type: inline-size;
-  overflow: hidden;
   border: ${strokeWeight[1]}px solid ${colors.border};
   border-radius: ${radius.md}px;
 `;
@@ -158,26 +185,45 @@ const Table = styled.table`
     font-weight: ${fontWeight.semibold};
     color: ${colors.text.secondary};
   }
+  th[data-help] {
+    overflow: visible;
+  }
   tr {
     border-bottom: ${strokeWeight[1]}px solid ${colors.border};
   }
   tbody tr {
     height: ${ROW_HEIGHT}px;
-    background: ${colors.bg.surface};
     cursor: pointer;
   }
   tbody tr:last-of-type {
     border-bottom: none;
   }
-  tbody tr:hover {
+  tbody td {
+    background: ${colors.bg.surface};
+  }
+  tbody tr:hover > td {
     background: ${colors.bg.page};
+  }
+  thead th:first-of-type {
+    border-top-left-radius: ${INNER_RADIUS}px;
+  }
+  thead th:last-of-type {
+    border-top-right-radius: ${INNER_RADIUS}px;
+  }
+  tbody tr:last-of-type > td:first-of-type {
+    border-bottom-left-radius: ${INNER_RADIUS}px;
+  }
+  tbody tr:last-of-type > td:last-of-type {
+    border-bottom-right-radius: ${INNER_RADIUS}px;
   }
   tbody tr:has(:focus-visible) {
     outline: ${focusRing.outline};
     outline-offset: -${strokeWeight[2]}px;
   }
-  tbody tr[data-selected] {
+  tbody tr[data-selected] > td {
     background: ${colors.brand.bg};
+  }
+  tbody tr[data-selected] > td:first-of-type {
     box-shadow: inset ${SELECTED_BAR_WIDTH}px 0 ${colors.brand.primary};
   }
 `;
@@ -216,11 +262,40 @@ const LastLogin = styled.td`
 `;
 const EmptyRow = styled.tr`
   && {
-    background: ${colors.bg.surface};
     cursor: default;
   }
-  > td {
+  && > td {
+    background: ${colors.bg.surface};
     text-align: center;
     color: ${colors.text.secondary};
   }
+`;
+const HeaderWithHelp = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: ${space[4]}px;
+`;
+const RoleGuide = styled.dl`
+  display: flex;
+  flex-direction: column;
+  gap: ${space[12]}px;
+  margin: 0;
+  > div {
+    display: flex;
+    align-items: center;
+    gap: ${space[12]}px;
+  }
+  dt {
+    display: flex;
+  }
+  dd {
+    margin: 0;
+    color: ${colors.text.secondary};
+    font-weight: ${fontWeight.regular};
+  }
+`;
+const RoleGuideNote = styled.p`
+  margin: ${space[12]}px 0 0;
+  color: ${colors.text.secondary};
+  font-weight: ${fontWeight.regular};
 `;
