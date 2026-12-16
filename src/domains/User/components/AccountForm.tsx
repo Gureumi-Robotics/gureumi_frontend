@@ -1,0 +1,135 @@
+import { useId } from 'react';
+import styled from '@emotion/styled';
+import { Button } from '@/components/Button/Button';
+import { FormField } from '@/components/FormField/FormField';
+import { Icon } from '@/components/Icon/Icon';
+import { Segmented } from '@/components/Segmented/Segmented';
+import { Select } from '@/components/Select/Select';
+import { TextInput } from '@/components/TextInput/TextInput';
+import { roleLabels } from '@/domains/Auth/constants/role';
+import { roles, type Role } from '@/domains/Auth/remotes/auth';
+import type { UserDetail } from '@/domains/User/remotes/users';
+import { formatDate } from '@/domains/User/utils/date';
+import { colors, fontWeight, space, typography } from '@/styles/tokens';
+
+const LOCK_ICON_SIZE = 14;
+
+export interface AccountDraft {
+  name: string;
+  role: Role;
+  status: 'active' | 'locked';
+}
+
+const roleOptions = roles.map((role) => ({ value: role, label: roleLabels[role] }));
+const statusOptions = [
+  { value: 'active', label: '활성' },
+  { value: 'locked', label: '잠김' },
+] as const;
+
+interface Props {
+  user: UserDetail;
+  value: AccountDraft;
+  onChange: (value: AccountDraft) => void;
+}
+
+export function AccountForm({ user, value, onChange }: Props) {
+  const titleId = useId();
+  const createdBy = user.created_by_name ? ` · ${user.created_by_name}` : '';
+
+  return (
+    <Root aria-labelledby={titleId}>
+      <Title id={titleId}>계정 정보</Title>
+      <FormField label="이름">
+        <TextInput
+          value={value.name}
+          onChange={(event) => onChange({ ...value, name: event.target.value })}
+        />
+      </FormField>
+      <FormField label="아이디">
+        <TextInput
+          value={user.username}
+          readOnly
+          suffix={<Icon name="lock" size={LOCK_ICON_SIZE} />}
+        />
+      </FormField>
+      <FormField label="역할">
+        <FullSelect
+          value={value.role}
+          options={roleOptions}
+          onChange={(role) => onChange({ ...value, role })}
+        />
+      </FormField>
+      <StatusField>
+        <span>계정 상태</span>
+        <FullSegmented
+          label="계정 상태"
+          value={value.status}
+          options={statusOptions}
+          onChange={(status) => onChange({ ...value, status })}
+        />
+      </StatusField>
+      <Meta>
+        <p>
+          생성 {formatDate(user.created_at)}
+          {createdBy}
+        </p>
+        <p>
+          {user.must_change_password
+            ? '첫 로그인 때 비밀번호 변경 필요'
+            : '첫 로그인 후 비밀번호 변경 완료'}
+        </p>
+        <ResetPasswordButton variant="link" size="small">
+          비밀번호 초기화
+        </ResetPasswordButton>
+      </Meta>
+    </Root>
+  );
+}
+
+const Root = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: ${space[16]}px;
+`;
+const Title = styled.h3`
+  margin: 0;
+  ${typography.bodyLg};
+  font-weight: ${fontWeight.semibold};
+  color: ${colors.text.primary};
+`;
+const FullSelect = styled(Select<Role>)`
+  display: grid;
+  width: 100%;
+`;
+const StatusField = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${space[8]}px;
+  > span {
+    ${typography.caption};
+    font-weight: ${fontWeight.medium};
+    color: ${colors.text.secondary};
+  }
+`;
+const FullSegmented = styled(Segmented<AccountDraft['status']>)`
+  display: flex;
+  gap: ${space[4]}px;
+  padding: ${space[4]}px;
+`;
+const Meta = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: ${space[4]}px;
+  padding: ${space[4]}px 0;
+  ${typography.caption};
+  color: ${colors.text.secondary};
+  p {
+    margin: 0;
+  }
+`;
+const ResetPasswordButton = styled(Button)`
+  height: auto;
+  ${typography.caption};
+  color: ${colors.error.fg};
+`;
