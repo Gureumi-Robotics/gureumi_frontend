@@ -5,6 +5,7 @@ import { Card } from '@/components/Card/Card';
 import { Tag } from '@/components/Tag/Tag';
 import { roleLabels, roleTones } from '@/domains/Auth/constants/role';
 import { AccountForm, type AccountDraft } from '@/domains/User/components/AccountForm';
+import { RobotPermissionSection } from '@/domains/User/components/RobotPermissionSection';
 import { userQuery } from '@/domains/User/hooks/userQuery';
 import type { UserDetail } from '@/domains/User/remotes/users';
 import { accountStatuses, getAccountStatus } from '@/domains/User/utils/accountStatus';
@@ -19,7 +20,9 @@ interface Props {
 
 export function UserDetailCard({ userId }: Props) {
   const { data: user } = useSuspenseQuery(userQuery.detail({ id: userId }));
+  const { data: permissions } = useSuspenseQuery(userQuery.permissions({ id: userId }));
   const [account, setAccount] = useState(() => toAccountDraft(user));
+  const [permissionDraft, setPermissionDraft] = useState(permissions);
 
   const status = accountStatuses[getAccountStatus(user)];
   const lastLogin = user.last_login_at
@@ -43,8 +46,11 @@ export function UserDetailCard({ userId }: Props) {
       </Header>
       <Body>
         <AccountForm user={user} value={account} onChange={setAccount} />
-        {/* TODO: 호기별 권한 */}
-        <div />
+        <RobotPermissionSection
+          original={permissions}
+          value={permissionDraft}
+          onChange={setPermissionDraft}
+        />
       </Body>
     </Root>
   );
