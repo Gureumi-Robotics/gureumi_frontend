@@ -5,7 +5,8 @@ import { AppLayout, LAYOUT_MIN_WIDTH } from '@/components/Layout/AppLayout';
 import { Sidebar, type NavigationGroup } from '@/components/Layout/Sidebar';
 import { TopBar } from '@/components/Layout/TopBar';
 import { authKeys, authQuery } from '@/domains/Auth/hooks/authQuery';
-import { postLogout, type Role } from '@/domains/Auth/remotes/auth';
+import { roleLabels } from '@/domains/Auth/constants/role';
+import { postLogout } from '@/domains/Auth/remotes/auth';
 import { useRobotStatusStore } from '@/domains/Robot/stores/robotStatusStore';
 
 const navigationGroups: NavigationGroup[] = [
@@ -35,12 +36,6 @@ const navigationGroups: NavigationGroup[] = [
 ];
 
 const SIDEBAR_COLLAPSE_QUERY = `(max-width: ${LAYOUT_MIN_WIDTH}px)`;
-
-const roleLabels: Record<Role, string> = {
-  admin: '관리자',
-  operator: '운영자',
-  viewer: '조회자',
-};
 
 export function MainLayout() {
   const [collapsed, setCollapsed] = useState(

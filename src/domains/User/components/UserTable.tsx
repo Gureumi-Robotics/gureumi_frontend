@@ -1,0 +1,218 @@
+import styled from '@emotion/styled';
+import { Tag } from '@/components/Tag/Tag';
+import { roleLabels } from '@/domains/Auth/constants/role';
+import type { Role } from '@/domains/Auth/remotes/auth';
+import type { UserListItem } from '@/domains/User/remotes/users';
+import {
+  colors,
+  focusRing,
+  fontWeight,
+  radius,
+  space,
+  strokeWeight,
+  typography,
+  type Tone,
+} from '@/styles/tokens';
+
+const HEADER_HEIGHT = 48;
+const ROW_HEIGHT = 64;
+const SELECTED_BAR_WIDTH = 4;
+const COLUMN_WIDTHS = { wide: [104, 120, 128], compact: [88, 112, 96] } as const;
+const COMPACT_MAX_WIDTH = 480;
+
+const roleTones: Record<Role, Tone> = {
+  admin: 'processing',
+  operator: 'default',
+  viewer: 'default',
+};
+
+type AccountStatus = 'active' | 'locked' | 'neverLoggedIn';
+
+const accountStatuses: Record<AccountStatus, { label: string; tone: Tone }> = {
+  active: { label: '활성', tone: 'success' },
+  locked: { label: '잠김', tone: 'error' },
+  neverLoggedIn: { label: '첫 로그인 전', tone: 'pending' },
+};
+
+interface Props {
+  users: UserListItem[];
+  selectedId: number | null;
+  onSelect: (id: number) => void;
+}
+
+export function UserTable({ users, selectedId, onSelect }: Props) {
+  return (
+    <Root>
+      <Table>
+        <colgroup>
+          <col />
+          <col />
+          <col />
+          <col />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>이름 · 아이디</th>
+            <th>역할</th>
+            <th>상태</th>
+            <th>마지막 로그인</th>
+          </tr>
+        </thead>
+        <tbody>
+          {users.map((user) => {
+            const selected = user.id === selectedId;
+            const status = accountStatuses[getAccountStatus(user)];
+            return (
+              <tr
+                key={user.id}
+                data-selected={selected || undefined}
+                onClick={() => onSelect(user.id)}
+              >
+                <td>
+                  <NameButton type="button" aria-current={selected || undefined}>
+                    <strong>{user.name}</strong>
+                    <span>{user.username}</span>
+                  </NameButton>
+                </td>
+                <td>
+                  <Tag tone={roleTones[user.role]}>{roleLabels[user.role]}</Tag>
+                </td>
+                <td>
+                  <Tag tone={status.tone}>{status.label}</Tag>
+                </td>
+                <LastLogin>{formatLastLogin(user.last_login_at)}</LastLogin>
+              </tr>
+            );
+          })}
+        </tbody>
+      </Table>
+    </Root>
+  );
+}
+
+function getAccountStatus(user: UserListItem): AccountStatus {
+  if (user.locked_at !== null) return 'locked';
+  if (user.last_login_at === null) return 'neverLoggedIn';
+  return 'active';
+}
+
+function formatLastLogin(value: string | null) {
+  if (value === null) return '—';
+  const date = new Date(value);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const time = timeFormat.format(date);
+
+  if (isSameDay(date, today)) return `오늘 ${time}`;
+  if (isSameDay(date, yesterday)) return `어제 ${time}`;
+  return `${padTwo(date.getMonth() + 1)}/${padTwo(date.getDate())}`;
+}
+
+const timeFormat = new Intl.DateTimeFormat('ko-KR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function padTwo(value: number) {
+  return String(value).padStart(2, '0');
+}
+
+function isSameDay(a: Date, b: Date) {
+  return a.toDateString() === b.toDateString();
+}
+
+const Root = styled.div`
+  container-type: inline-size;
+  overflow: hidden;
+  border: ${strokeWeight[1]}px solid ${colors.border};
+  border-radius: ${radius.md}px;
+`;
+const Table = styled.table`
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  ${typography.bodyMd};
+  color: ${colors.text.primary};
+
+  ${COLUMN_WIDTHS.wide
+    .map((width, index) => `col:nth-of-type(${index + 2}) { width: ${width}px; }`)
+    .join('\n')}
+  @container (max-width: ${COMPACT_MAX_WIDTH}px) {
+    ${COLUMN_WIDTHS.compact
+      .map((width, index) => `col:nth-of-type(${index + 2}) { width: ${width}px; }`)
+      .join('\n')}
+  }
+
+  th,
+  td {
+    padding: 0 ${space[12]}px 0 ${space[16]}px;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  thead tr {
+    height: ${HEADER_HEIGHT}px;
+  }
+  th {
+    background: ${colors.bg.page};
+    font-weight: ${fontWeight.semibold};
+    color: ${colors.text.secondary};
+  }
+  tr {
+    border-bottom: ${strokeWeight[1]}px solid ${colors.border};
+  }
+  tbody tr {
+    height: ${ROW_HEIGHT}px;
+    background: ${colors.bg.surface};
+    cursor: pointer;
+  }
+  tbody tr:last-of-type {
+    border-bottom: none;
+  }
+  tbody tr:hover {
+    background: ${colors.bg.page};
+  }
+  tbody tr:has(:focus-visible) {
+    outline: ${focusRing.outline};
+    outline-offset: -${strokeWeight[2]}px;
+  }
+  tbody tr[data-selected] {
+    background: ${colors.brand.bg};
+    box-shadow: inset ${SELECTED_BAR_WIDTH}px 0 ${colors.brand.primary};
+  }
+`;
+const NameButton = styled.button`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: ${space[4]}px;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:focus-visible {
+    outline: none;
+  }
+  strong,
+  span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  strong {
+    ${typography.bodyMd};
+    font-weight: ${fontWeight.semibold};
+  }
+  span {
+    ${typography.caption};
+    color: ${colors.text.secondary};
+  }
+`;
+const LastLogin = styled.td`
+  color: ${colors.text.secondary};
+`;
