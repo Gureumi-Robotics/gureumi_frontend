@@ -8,6 +8,7 @@ import { Search } from '@/components/Search/Search';
 import { Segmented } from '@/components/Segmented/Segmented';
 import { roleLabels } from '@/domains/Auth/constants/role';
 import { roles } from '@/domains/Auth/remotes/auth';
+import { AddUserModal } from '@/domains/User/components/AddUserModal';
 import { UserTable } from '@/domains/User/components/UserTable';
 import type { UserListItem } from '@/domains/User/remotes/users';
 import { colors, iconSize, space, typography } from '@/styles/tokens';
@@ -30,6 +31,7 @@ interface Props {
 export function UserListCard({ users, selectedId, onSelect }: Props) {
   const [keyword, setKeyword] = useState('');
   const [filter, setFilter] = useState<UserFilter>('all');
+  const [adding, setAdding] = useState(false);
 
   const visibleUsers = users.filter(
     (user) => matchesFilter(user, filter) && matchesKeyword(user, keyword),
@@ -43,8 +45,9 @@ export function UserListCard({ users, selectedId, onSelect }: Props) {
     <Root aria-label="사용자 목록">
       <Header>
         <CardHeader title="사용자 목록" meta={<Count>{users.length}명</Count>} />
-        {/* TODO: 사용자 추가 모달 연결 */}
-        <Button variant="primary">+ 사용자 추가</Button>
+        <Button variant="primary" onClick={() => setAdding(true)}>
+          + 사용자 추가
+        </Button>
       </Header>
       <FullSearch
         aria-label="사용자 검색"
@@ -58,6 +61,8 @@ export function UserListCard({ users, selectedId, onSelect }: Props) {
         <Icon name="info" size={iconSize.sm} />
         잠김: 로그인 5회 실패 시 자동 잠금 · 해제는 관리자만
       </Note>
+      {/* 열 때마다 입력값이 비어 있도록 닫히면 모달을 없앰 */}
+      {adding && <AddUserModal onClose={() => setAdding(false)} />}
     </Root>
   );
 }

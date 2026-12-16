@@ -20,6 +20,14 @@ export interface UserDetail extends UserListItem {
   must_change_password: boolean;
 }
 
+// 백엔드 POST /users 요청과 같은 모양
+export interface PostUserParams {
+  username: string;
+  name: string;
+  role: Role;
+  password: string;
+}
+
 export interface FetchUserParams {
   id: number;
 }
