@@ -1,0 +1,94 @@
+import { useState } from 'react';
+import styled from '@emotion/styled';
+import { Button } from '@/components/Button/Button';
+import { Card } from '@/components/Card/Card';
+import { CardHeader } from '@/components/CardHeader/CardHeader';
+import { Search } from '@/components/Search/Search';
+import { Segmented } from '@/components/Segmented/Segmented';
+import { roleLabels } from '@/domains/Auth/constants/role';
+import { UserTable } from '@/domains/User/components/UserTable';
+import type { UserListItem } from '@/domains/User/remotes/users';
+import { colors, space, typography } from '@/styles/tokens';
+
+const userFilters = ['all', 'admin', 'operator', 'viewer', 'locked'] as const;
+type UserFilter = (typeof userFilters)[number];
+
+const filterLabels: Record<UserFilter, string> = {
+  all: '전체',
+  ...roleLabels,
+  locked: '잠김',
+};
+
+interface Props {
+  users: UserListItem[];
+  selectedId: number | null;
+  onSelect: (id: number) => void;
+}
+
+export function UserListCard({ users, selectedId, onSelect }: Props) {
+  const [keyword, setKeyword] = useState('');
+  const [filter, setFilter] = useState<UserFilter>('all');
+
+  const visibleUsers = users.filter(
+    (user) => matchesFilter(user, filter) && matchesKeyword(user, keyword),
+  );
+  const filterOptions = userFilters.map((value) => ({
+    value,
+    label: `${filterLabels[value]} ${users.filter((user) => matchesFilter(user, value)).length}`,
+  }));
+
+  return (
+    <Root aria-label="사용자 목록">
+      <Header>
+        <CardHeader title="사용자 목록" meta={<Count>{users.length}명</Count>} />
+        {/* TODO: 사용자 추가 모달 연결 */}
+        <Button variant="primary">+ 사용자 추가</Button>
+      </Header>
+      <FullSearch
+        aria-label="사용자 검색"
+        placeholder="이름 · 아이디 검색"
+        value={keyword}
+        onChange={(event) => setKeyword(event.target.value)}
+      />
+      <Filters label="사용자 구분" value={filter} options={filterOptions} onChange={setFilter} />
+      <UserTable users={visibleUsers} selectedId={selectedId} onSelect={onSelect} />
+    </Root>
+  );
+}
+
+function matchesFilter(user: UserListItem, filter: UserFilter) {
+  if (filter === 'all') return true;
+  if (filter === 'locked') return user.locked_at !== null;
+  return user.role === filter;
+}
+
+function matchesKeyword(user: UserListItem, keyword: string) {
+  const normalized = keyword.trim().toLowerCase();
+  return (
+    user.name.toLowerCase().includes(normalized) || user.username.toLowerCase().includes(normalized)
+  );
+}
+
+const Root = styled(Card)`
+  gap: ${space[16]}px;
+`;
+const Header = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${space[8]}px;
+  > header {
+    flex: 1;
+  }
+`;
+const Count = styled.span`
+  ${typography.bodyMd};
+  color: ${colors.text.secondary};
+`;
+const FullSearch = styled(Search)`
+  width: 100%;
+`;
+const Filters = styled(Segmented<UserFilter>)`
+  display: flex;
+  gap: ${space[4]}px;
+  padding: ${space[4]}px;
+`;

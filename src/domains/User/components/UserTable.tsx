@@ -59,6 +59,11 @@ export function UserTable({ users, selectedId, onSelect }: Props) {
           </tr>
         </thead>
         <tbody>
+          {users.length === 0 && (
+            <EmptyRow>
+              <td colSpan={4}>조건에 맞는 사용자가 없어요</td>
+            </EmptyRow>
+          )}
           {users.map((user) => {
             const selected = user.id === selectedId;
             const status = accountStatuses[getAccountStatus(user)];
@@ -215,4 +220,14 @@ const NameButton = styled.button`
 `;
 const LastLogin = styled.td`
   color: ${colors.text.secondary};
+`;
+const EmptyRow = styled.tr`
+  && {
+    background: ${colors.bg.surface};
+    cursor: default;
+  }
+  > td {
+    text-align: center;
+    color: ${colors.text.secondary};
+  }
 `;
