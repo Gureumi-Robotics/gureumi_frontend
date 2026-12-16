@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 import { TopBar } from './TopBar';
+import { Tag } from '@/components/Tag/Tag';
 
 const meta = {
   title: 'Layout/TopBar',
@@ -38,3 +39,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Connected: Story = {};
+// 대상 호기 선택이 없는 관리 화면은 역할 태그를 표시
+export const AdminOnly: Story = {
+  args: {
+    title: '사용자 · 권한',
+    breadcrumb: '관리 / 사용자 · 권한',
+    target: undefined,
+    roleTag: <Tag tone="processing">관리자 전용</Tag>,
+  },
+};

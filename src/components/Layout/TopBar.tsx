@@ -40,7 +40,8 @@ export function TopBar({
     <Root>
       <Title>
         <h1>{title}</h1>
-        {breadcrumb && <span>{breadcrumb}</span>}
+        {breadcrumb && <Breadcrumb>{breadcrumb}</Breadcrumb>}
+        {roleTag}
       </Title>
       <Actions>
         {target && (
@@ -49,7 +50,6 @@ export function TopBar({
             <TargetSelect id={selectId} {...target} />
           </Target>
         )}
-        {roleTag}
         <ServerStatus role="status">
           <StatusDot data-connected={connected} />
           서버 연결 {connected ? '정상' : '끊김'}
@@ -87,10 +87,10 @@ const Title = styled.div`
     margin: 0;
     ${typography.headingMd};
   }
-  span {
-    ${typography.bodyMd};
-    color: ${colors.text.secondary};
-  }
+`;
+const Breadcrumb = styled.span`
+  ${typography.bodyMd};
+  color: ${colors.text.secondary};
 `;
 const Actions = styled.div`
   display: flex;
