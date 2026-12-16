@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
 import { useSuspenseQuery } from '@tanstack/react-query';
+import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
 import { Tag } from '@/components/Tag/Tag';
 import { roleLabels, roleTones } from '@/domains/Auth/constants/role';
@@ -10,7 +11,8 @@ import { userQuery } from '@/domains/User/hooks/userQuery';
 import type { UserDetail } from '@/domains/User/remotes/users';
 import { accountStatuses, getAccountStatus } from '@/domains/User/utils/accountStatus';
 import { formatDateTime } from '@/domains/User/utils/date';
-import { colors, space, typography } from '@/styles/tokens';
+import { describePermissionChange } from '@/domains/User/utils/permission';
+import { colors, fontWeight, space, strokeWeight, typography } from '@/styles/tokens';
 
 const AVATAR_SIZE = 48;
 
@@ -21,8 +23,22 @@ interface Props {
 export function UserDetailCard({ userId }: Props) {
   const { data: user } = useSuspenseQuery(userQuery.detail({ id: userId }));
   const { data: permissions } = useSuspenseQuery(userQuery.permissions({ id: userId }));
-  const [account, setAccount] = useState(() => toAccountDraft(user));
+  const originalAccount = toAccountDraft(user);
+  const [account, setAccount] = useState(originalAccount);
   const [permissionDraft, setPermissionDraft] = useState(permissions);
+
+  const accountChangeCount = accountFields.filter(
+    (field) => account[field] !== originalAccount[field],
+  ).length;
+  const permissionChangeCount = permissionDraft.filter(
+    (permission, index) => describePermissionChange(permissions[index], permission) !== null,
+  ).length;
+  const changeCount = accountChangeCount + permissionChangeCount;
+
+  const cancelChanges = () => {
+    setAccount(originalAccount);
+    setPermissionDraft(permissions);
+  };
 
   const status = accountStatuses[getAccountStatus(user)];
   const lastLogin = user.last_login_at
@@ -52,9 +68,30 @@ export function UserDetailCard({ userId }: Props) {
           onChange={setPermissionDraft}
         />
       </Body>
+      <SaveBar>
+        <SaveSummary>
+          {changeCount > 0 ? (
+            <strong>저장하지 않은 변경 {changeCount}건</strong>
+          ) : (
+            <span>변경 사항 없음</span>
+          )}
+          <p>
+            저장하면 즉시 반영 · 접속 중인 사용자는 다음 화면 갱신 때 적용 · 사용자 활동 로그에 기록
+          </p>
+        </SaveSummary>
+        <Button disabled={changeCount === 0} onClick={cancelChanges}>
+          변경 취소
+        </Button>
+        {/* TODO: 저장 API 연결 및 성공·실패 메시지 */}
+        <Button variant="primary" disabled={changeCount === 0}>
+          저장
+        </Button>
+      </SaveBar>
     </Root>
   );
 }
+
+const accountFields = ['name', 'role', 'status'] as const;
 
 function toAccountDraft(user: UserDetail): AccountDraft {
   return {
@@ -108,8 +145,46 @@ const NameRow = styled.div`
 `;
 // 1920·1280 시안 모두 계정 정보:호기별 권한 = 2:3
 const Body = styled.div`
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: ${space[24]}px;
   align-items: start;
+`;
+const SaveBar = styled.footer`
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: ${space[8]}px;
+  margin-bottom: -${space[24]}px;
+  padding: ${space[16]}px 0 ${space[24]}px;
+  border-top: ${strokeWeight[1]}px solid ${colors.border};
+  background: ${colors.bg.surface};
+`;
+const SaveSummary = styled.div`
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: ${space[4]}px;
+  strong,
+  span {
+    ${typography.bodyMd};
+    font-weight: ${fontWeight.semibold};
+  }
+  strong {
+    color: ${colors.warning.fg};
+  }
+  span {
+    color: ${colors.text.secondary};
+  }
+  p {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    ${typography.caption};
+    color: ${colors.text.secondary};
+  }
 `;
