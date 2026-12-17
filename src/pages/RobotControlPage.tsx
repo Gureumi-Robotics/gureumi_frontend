@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { authQuery } from '@/domains/Auth/hooks/authQuery';
+import { MapPreview } from '@/domains/Map/components/MapPreview';
 import { ModeSwitchButton } from '@/domains/Robot/components/ModeSwitchButton';
 import { RemoteControl } from '@/domains/Robot/components/RemoteControl';
 import { RobotStatusText } from '@/domains/Robot/components/RobotStatusText';
@@ -8,6 +9,9 @@ import { useRobotControl } from '@/domains/Robot/hooks/useRobotControl';
 import { getControlOwner } from '@/domains/Robot/remotes/robotState';
 import type { ConnectionStatus } from '@/domains/Robot/remotes/robotStatusSocket';
 import { useRobotStatusStore } from '@/domains/Robot/stores/robotStatusStore';
+import { colors, radius, space, strokeWeight } from '@/styles/tokens';
+
+const TEMP_CONTROL_PANEL_WIDTH = 400;
 
 const connectionLabels: Record<ConnectionStatus, string> = {
   connecting: '연결 중',
@@ -32,35 +36,44 @@ export function RobotControlPage() {
   }
 
   return (
-    <Panel>
-      <div role="status">
-        <StatusText>서버 연결: {connectionLabels[connectionStatus]}</StatusText>
-        <StatusText>Jetson 신호: {signalText}</StatusText>
-        <RobotStatusText
-          state={robotState}
-          controlOwner={holdingControl ? 'me' : serverOwner}
-          stale={connectionStatus === 'reconnecting'}
+    <Layout>
+      <MapPreview />
+      <Panel>
+        <div role="status">
+          <StatusText>서버 연결: {connectionLabels[connectionStatus]}</StatusText>
+          <StatusText>Jetson 신호: {signalText}</StatusText>
+          <RobotStatusText
+            state={robotState}
+            controlOwner={holdingControl ? 'me' : serverOwner}
+            stale={connectionStatus === 'reconnecting'}
+          />
+        </div>
+        <ModeSwitchButton
+          mode={robotState?.mode ?? null}
+          disabled={!holdingControl || control.connectionStatus !== 'connected'}
+          onSwitch={control.sendMode}
         />
-      </div>
-      <ModeSwitchButton
-        mode={robotState?.mode ?? null}
-        disabled={!holdingControl || control.connectionStatus !== 'connected'}
-        onSwitch={control.sendMode}
-      />
-      <RemoteControl control={control} locked={!holdingControl} />
-    </Panel>
+        <RemoteControl control={control} locked={!holdingControl} />
+      </Panel>
+    </Layout>
   );
 }
 
+const Layout = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) ${TEMP_CONTROL_PANEL_WIDTH}px;
+  gap: ${space[24]}px;
+  align-items: start;
+`;
+
 const Panel = styled.div`
-  max-width: 400px;
-  padding: 28px;
-  border: 1px solid #e0e4e9;
-  border-radius: 12px;
-  background: white;
+  padding: ${space[24]}px;
+  border: ${strokeWeight[1]}px solid ${colors.border};
+  border-radius: ${radius.lg}px;
+  background: ${colors.bg.surface};
 `;
 
 const StatusText = styled.p`
-  margin: 16px 0;
+  margin: ${space[16]}px 0;
   line-height: 1.6;
 `;
