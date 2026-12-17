@@ -3,7 +3,8 @@ import styled from '@emotion/styled';
 import { colors, controlHeight, radius, space, strokeWeight, typography } from '@/styles/tokens';
 
 export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
-  error?: string;
+  /** 문자열이면 테두리를 빨갛게 바꾸고 메시지도 보여줌, true면 테두리만 */
+  error?: string | boolean;
   trailingIcon?: ReactNode;
 }
 
@@ -14,7 +15,7 @@ export function TextField({ error, trailingIcon, className, style, ...props }: T
         <Field {...props} />
         {trailingIcon}
       </InputBox>
-      {error && <ErrorText role="alert">{error}</ErrorText>}
+      {typeof error === 'string' && error && <ErrorText role="alert">{error}</ErrorText>}
     </Root>
   );
 }
