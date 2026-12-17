@@ -1,15 +1,16 @@
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { AlertBanner } from '@/components/AlertBanner/AlertBanner';
+import { mapQuery } from '@/domains/Map/hooks/mapQuery';
+import { getMapErrorMessage } from '@/domains/Map/remotes/mapRequest';
 import { colors, radius, space, strokeWeight, typography } from '@/styles/tokens';
-import { getMapErrorMessage, mapQuery } from '../remotes/map';
 
 const TEMP_MAP_MIN_HEIGHT = 240;
 const TEMP_MAP_VIEWPORT_HEIGHT = 50;
 const TEMP_MAP_HEIGHT_OFFSET = 80;
 
 export function MapPreview({ mapId = 'room' }: { mapId?: string }) {
-  const query = useQuery(mapQuery(mapId));
+  const query = useQuery(mapQuery.detail(mapId));
 
   let content;
   if (query.data) {
