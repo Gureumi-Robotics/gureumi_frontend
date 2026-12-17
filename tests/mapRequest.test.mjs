@@ -73,6 +73,25 @@ function setup(t, { failures = [], decode, width = 80, type = 'image/png' } = {}
   };
 }
 
+test('이미지 버전이 바뀌면 메타데이터부터 다시 읽고 새 이미지 URL을 사용한다', async (t) => {
+  const { run, requests } = setup(t, { failures: [409] });
+  const result = await run();
+  assert.equal(result.metadata.version, 'b'.repeat(64));
+  assert.equal(result.imageSrc, 'data:image/png;base64,aW1hZ2U=');
+  assert.deepEqual(requests, [
+    '/maps/room',
+    `https://api.example.com/maps/room/image.png?version=${'a'.repeat(64)}`,
+    '/maps/room',
+    `https://api.example.com/maps/room/image.png?version=${'b'.repeat(64)}`,
+  ]);
+});
+
+test('두 번째 이미지도 409이면 재조회를 반복하지 않는다', async (t) => {
+  const { run, requests } = setup(t, { failures: [409, 409] });
+  await assert.rejects(run, (error) => error.response?.status === 409);
+  assert.equal(requests.length, 4);
+});
+
 test('409 이외의 요청 실패는 재조회하지 않는다', async (t) => {
   const { run, requests } = setup(t, { failures: [500] });
   await assert.rejects(run, (error) => error.response?.status === 500);
