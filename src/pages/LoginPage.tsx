@@ -10,7 +10,7 @@ import { LAYOUT_MAX_WIDTH, LAYOUT_MIN_WIDTH } from '@/components/Layout/AppLayou
 import { TextField } from '@/components/TextField/TextField';
 import { authKeys } from '@/domains/Auth/hooks/authQuery';
 import { postLogin } from '@/domains/Auth/remotes/auth';
-import { colors, space, typography } from '@/styles/tokens';
+import { colors, fontWeight, space, typography } from '@/styles/tokens';
 
 const REMEMBERED_USERNAME_KEY = 'gureumi.rememberedUsername';
 const NETWORK_ERROR_MESSAGE = '네트워크 연결이 원활하지 않습니다. 잠시 후 다시 시도해 주세요.';
@@ -60,8 +60,14 @@ export function LoginPage() {
       navigate('/', { replace: true });
     } catch (error) {
       if (isAxiosError(error) && error.response) {
-        const detail = error.response.data?.detail;
-        setFormError(typeof detail === 'string' ? detail : '로그인에 실패했습니다.');
+        if (error.response.status === 401) {
+          setFormError('아이디 또는 비밀번호가 올바르지 않습니다. 입력한 정보를 다시 확인해 주세요.');
+        } else if (error.response.status === 403) {
+          setFormError('로그인 시도 횟수 초과로 계정이 잠금되었습니다. 하단 관리자 문의를 통해 잠금을 해제해 주세요.');
+        } else {
+          const detail = error.response.data?.detail;
+          setFormError(typeof detail === 'string' ? detail : '로그인에 실패했습니다.');
+        }
       } else {
         setFormError(NETWORK_ERROR_MESSAGE);
       }
@@ -85,7 +91,7 @@ export function LoginPage() {
               placeholder="아이디"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
-              error={usernameError}
+              error={usernameError || Boolean(formError)}
             />
             <TextField
               name="password"
@@ -94,7 +100,7 @@ export function LoginPage() {
               placeholder="비밀번호"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              error={passwordError}
+              error={passwordError || Boolean(formError)}
               trailingIcon={
                 <PasswordToggle
                   type="button"
@@ -105,13 +111,12 @@ export function LoginPage() {
                 </PasswordToggle>
               }
             />
+            {formError && <FormMessage role="alert">{formError}</FormMessage>}
             <RememberRow>
               <Checkbox checked={rememberId} onChange={setRememberId} aria-label="아이디 저장" />
               아이디 저장
             </RememberRow>
           </InputGroup>
-
-          {formError && <FormMessage role="alert">{formError}</FormMessage>}
 
           <ActionGroup>
             <Button type="submit" variant="primary" size="large" loading={login.isPending}>
@@ -130,7 +135,6 @@ export function LoginPage() {
 
 const Screen = styled.main`
   display: flex;
-  gap: 10px;
   min-width: ${LAYOUT_MIN_WIDTH}px;
   max-width: ${LAYOUT_MAX_WIDTH}px;
   min-height: 100dvh;
@@ -168,9 +172,12 @@ const Header = styled.div`
   gap: ${space[12]}px;
 `;
 
+// 피그마에서 이 제목만 36px로 지정돼 있고 이 화면에서만 쓰여서 토큰화하지 않고 그대로 둠
 const Title = styled.h1`
   margin: 0;
-  ${typography.headingLg};
+  font-size: 36px;
+  line-height: 36px;
+  font-weight: ${fontWeight.semibold};
   color: ${colors.text.primary};
 `;
 
