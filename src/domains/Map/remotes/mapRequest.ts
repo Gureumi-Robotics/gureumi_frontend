@@ -1,4 +1,4 @@
-import type { AxiosInstance } from 'axios';
+import { isAxiosError, type AxiosInstance } from 'axios';
 import { resolveMapImageUrl } from '../utils/mapImageUrl.ts';
 import { MAP_ID_PATTERN, parseMapMetadata } from './mapMetadata.ts';
 
@@ -49,5 +49,10 @@ export async function fetchMap(
   pageUrl: string,
 ) {
   if (!MAP_ID_PATTERN.test(mapId)) throw new Error('지도 ID가 올바르지 않습니다.');
-  return requestMap(client, mapId, signal, pageUrl);
+  try {
+    return await requestMap(client, mapId, signal, pageUrl);
+  } catch (error) {
+    if (!isAxiosError(error) || error.response?.status !== 409) throw error;
+    return requestMap(client, mapId, signal, pageUrl);
+  }
 }
