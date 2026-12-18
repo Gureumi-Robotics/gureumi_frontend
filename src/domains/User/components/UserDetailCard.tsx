@@ -32,9 +32,10 @@ export function UserDetailCard({ userId }: Props) {
   const accountChangeCount = accountFields.filter(
     (field) => account[field] !== originalAccount[field],
   ).length;
-  const permissionChangeCount = permissionDraft.filter(
-    (permission, index) => describePermissionChange(permissions[index], permission) !== null,
-  ).length;
+  const permissionChanges = permissionDraft.map((permission, index) =>
+    describePermissionChange(permissions[index], permission),
+  );
+  const permissionChangeCount = permissionChanges.filter((change) => change !== null).length;
   const changeCount = accountChangeCount + permissionChangeCount;
 
   const cancelChanges = () => {
@@ -70,8 +71,9 @@ export function UserDetailCard({ userId }: Props) {
           isSelf={me?.id === user.id}
         />
         <RobotPermissionSection
-          original={permissions}
           value={permissionDraft}
+          changes={permissionChanges}
+          changeCount={permissionChangeCount}
           onChange={setPermissionDraft}
         />
       </Body>

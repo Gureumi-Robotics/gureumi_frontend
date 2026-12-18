@@ -4,11 +4,7 @@ import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Icon } from '@/components/Icon/Icon';
 import { Tag } from '@/components/Tag/Tag';
 import type { RobotPermission } from '@/domains/User/remotes/users';
-import {
-  describePermissionChange,
-  setPermission,
-  type PermissionKind,
-} from '@/domains/User/utils/permission';
+import { setPermission, type PermissionKind } from '@/domains/User/utils/permission';
 import {
   colors,
   fontWeight,
@@ -35,17 +31,14 @@ const pendingNotes = [
 ];
 
 interface Props {
-  original: RobotPermission[];
   value: RobotPermission[];
+  changes: (string | null)[];
+  changeCount: number;
   onChange: (value: RobotPermission[]) => void;
 }
 
-export function RobotPermissionSection({ original, value, onChange }: Props) {
+export function RobotPermissionSection({ value, changes, changeCount, onChange }: Props) {
   const titleId = useId();
-  const changes = value.map((permission, index) =>
-    describePermissionChange(original[index], permission),
-  );
-  const changeCount = changes.filter((change) => change !== null).length;
 
   const changeOne = (robotId: string, kind: PermissionKind, checked: boolean) =>
     onChange(
