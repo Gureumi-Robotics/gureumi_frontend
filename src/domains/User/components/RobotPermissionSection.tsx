@@ -18,7 +18,7 @@ import {
 const HEADER_HEIGHT = 48;
 const HEADING_HEIGHT = parseInt(typography.caption.lineHeight) + space[4] * 2 + strokeWeight[1] * 2;
 const ROW_HEIGHT = 56;
-const COLUMN_WIDTHS = { wide: [128, 88, 88], compact: [104, 72, 72] } as const;
+const COLUMN_WIDTHS = { wide: [88, 88], compact: [72, 72] } as const;
 const COMPACT_MAX_WIDTH = 440;
 
 const permissionLabels: Record<PermissionKind, string> = { view: '조회', control: '조작' };
@@ -61,12 +61,10 @@ export function RobotPermissionSection({ value, changes, changeCount, onChange }
             <col />
             <col />
             <col />
-            <col />
           </colgroup>
           <thead>
             <tr>
               <th>호기</th>
-              <th>현재 상태</th>
               {(['view', 'control'] as const).map((kind) => {
                 const checkedCount = value.filter(
                   (permission) => permission[permissionKeys[kind]],
@@ -98,11 +96,6 @@ export function RobotPermissionSection({ value, changes, changeCount, onChange }
                       {changes[index] && <Changed>· {changes[index]} (저장 전)</Changed>}
                     </span>
                   </RobotName>
-                </td>
-                <td>
-                  <Tag tone={permission.connected ? 'success' : 'error'}>
-                    {permission.connected ? '연결됨' : '연결 끊김'}
-                  </Tag>
                 </td>
                 <td>
                   <Checkbox
