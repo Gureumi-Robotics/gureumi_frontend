@@ -11,6 +11,7 @@ interface Props<T extends string> {
   value: T;
   options: readonly Option<T>[];
   onChange: (value: T) => void;
+  disabled?: boolean;
   className?: string;
 }
 
@@ -19,6 +20,7 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  disabled,
   className,
 }: Props<T>) {
   const name = useId();
@@ -31,6 +33,7 @@ export function Segmented<T extends string>({
             name={name}
             value={option.value}
             checked={value === option.value}
+            disabled={disabled}
             onChange={() => onChange(option.value)}
           />
           <span>{option.label}</span>
@@ -71,5 +74,11 @@ const Item = styled.label`
   }
   input:focus-visible + span {
     ${focusRing};
+  }
+  &:has(input:disabled) {
+    cursor: not-allowed;
+  }
+  input:disabled + span {
+    color: ${colors.text.disabled};
   }
 `;

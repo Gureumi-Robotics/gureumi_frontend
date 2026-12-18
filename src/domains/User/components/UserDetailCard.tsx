@@ -5,6 +5,7 @@ import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
 import { Tag } from '@/components/Tag/Tag';
 import { roleLabels, roleTones } from '@/domains/Auth/constants/role';
+import { authQuery } from '@/domains/Auth/hooks/authQuery';
 import { AccountForm, type AccountDraft } from '@/domains/User/components/AccountForm';
 import { RobotPermissionSection } from '@/domains/User/components/RobotPermissionSection';
 import { userQuery } from '@/domains/User/hooks/userQuery';
@@ -23,6 +24,7 @@ interface Props {
 export function UserDetailCard({ userId }: Props) {
   const { data: user } = useSuspenseQuery(userQuery.detail({ id: userId }));
   const { data: permissions } = useSuspenseQuery(userQuery.permissions({ id: userId }));
+  const { data: me } = useSuspenseQuery(authQuery.me());
   const originalAccount = toAccountDraft(user);
   const [account, setAccount] = useState(originalAccount);
   const [permissionDraft, setPermissionDraft] = useState(permissions);
@@ -61,7 +63,12 @@ export function UserDetailCard({ userId }: Props) {
         </Summary>
       </Header>
       <Body>
-        <AccountForm user={user} value={account} onChange={setAccount} />
+        <AccountForm
+          user={user}
+          value={account}
+          onChange={setAccount}
+          isSelf={me?.id === user.id}
+        />
         <RobotPermissionSection
           original={permissions}
           value={permissionDraft}

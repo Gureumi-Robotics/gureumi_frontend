@@ -30,9 +30,10 @@ interface Props {
   user: UserDetail;
   value: AccountDraft;
   onChange: (value: AccountDraft) => void;
+  isSelf: boolean;
 }
 
-export function AccountForm({ user, value, onChange }: Props) {
+export function AccountForm({ user, value, onChange, isSelf }: Props) {
   const titleId = useId();
   const createdBy = user.created_by_name ? ` · ${user.created_by_name}` : '';
 
@@ -56,6 +57,7 @@ export function AccountForm({ user, value, onChange }: Props) {
         <FullSelect
           value={value.role}
           options={roleOptions}
+          disabled={isSelf}
           onChange={(role) => onChange({ ...value, role })}
         />
       </FormField>
@@ -65,6 +67,7 @@ export function AccountForm({ user, value, onChange }: Props) {
           label="계정 상태"
           value={value.status}
           options={statusOptions}
+          disabled={isSelf}
           onChange={(status) => onChange({ ...value, status })}
         />
       </StatusField>
