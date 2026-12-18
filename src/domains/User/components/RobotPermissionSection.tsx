@@ -18,8 +18,8 @@ import {
 const HEADER_HEIGHT = 48;
 const HEADING_HEIGHT = parseInt(typography.caption.lineHeight) + space[4] * 2 + strokeWeight[1] * 2;
 const ROW_HEIGHT = 56;
-const COLUMN_WIDTHS = { wide: [88, 88], compact: [72, 72] } as const;
-const COMPACT_MAX_WIDTH = 440;
+// 조회·조작 열 너비. 좁으면 최소 px 유지, 넓으면 호기 열과 반씩 나눔
+const CHECK_COLUMN_WIDTH = 'max(72px, 25%)';
 
 const permissionLabels: Record<PermissionKind, string> = { view: '조회', control: '조작' };
 const permissionKeys = { view: 'can_view', control: 'can_control' } as const;
@@ -161,7 +161,6 @@ const Heading = styled.div`
   }
 `;
 const TableWrap = styled.div`
-  container-type: inline-size;
   overflow: hidden;
   border: ${strokeWeight[1]}px solid ${colors.border};
   border-radius: ${radius.md}px;
@@ -173,13 +172,8 @@ const Table = styled.table`
   ${typography.bodyMd};
   color: ${colors.text.primary};
 
-  ${COLUMN_WIDTHS.wide
-    .map((width, index) => `col:nth-of-type(${index + 2}) { width: ${width}px; }`)
-    .join('\n')}
-  @container (max-width: ${COMPACT_MAX_WIDTH}px) {
-    ${COLUMN_WIDTHS.compact
-      .map((width, index) => `col:nth-of-type(${index + 2}) { width: ${width}px; }`)
-      .join('\n')}
+  col:not(:first-of-type) {
+    width: ${CHECK_COLUMN_WIDTH};
   }
 
   th,
@@ -188,6 +182,11 @@ const Table = styled.table`
     text-align: left;
     white-space: nowrap;
     overflow: hidden;
+  }
+  th:not(:first-of-type),
+  td:not(:first-of-type) {
+    padding: 0 ${space[12]}px;
+    text-align: center;
   }
   thead tr {
     height: ${HEADER_HEIGHT}px;

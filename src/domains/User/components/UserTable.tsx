@@ -21,8 +21,8 @@ const HELP_ICON_SIZE = 14;
 const INNER_RADIUS = radius.md - strokeWeight[1];
 const ROW_HEIGHT = 64;
 const SELECTED_BAR_WIDTH = 4;
-const COLUMN_WIDTHS = { wide: [104, 120, 128], compact: [88, 112, 96] } as const;
-const COMPACT_MAX_WIDTH = 480;
+// 역할·상태·마지막 로그인 열 너비. 좁으면 최소 px 유지, 넓으면 피그마 1920 비율로 나눔
+const COLUMN_WIDTHS = ['max(88px, 17.5%)', 'max(112px, 20%)', 'max(96px, 21.5%)'];
 
 const roleDescriptions: Record<Role, string> = {
   admin: '전체 기능 + 사용자 · 권한 관리, 알림 기준 수정',
@@ -136,7 +136,6 @@ function isSameDay(a: Date, b: Date) {
 }
 
 const Root = styled.div`
-  container-type: inline-size;
   border: ${strokeWeight[1]}px solid ${colors.border};
   border-radius: ${radius.md}px;
 `;
@@ -147,14 +146,9 @@ const Table = styled.table`
   ${typography.bodyMd};
   color: ${colors.text.primary};
 
-  ${COLUMN_WIDTHS.wide
-    .map((width, index) => `col:nth-of-type(${index + 2}) { width: ${width}px; }`)
-    .join('\n')}
-  @container (max-width: ${COMPACT_MAX_WIDTH}px) {
-    ${COLUMN_WIDTHS.compact
-      .map((width, index) => `col:nth-of-type(${index + 2}) { width: ${width}px; }`)
-      .join('\n')}
-  }
+  ${COLUMN_WIDTHS.map((width, index) => `col:nth-of-type(${index + 2}) { width: ${width}; }`).join(
+    '\n',
+  )}
 
   th,
   td {
