@@ -8,6 +8,7 @@ import { MainLayout } from '@/pages/MainLayout';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { RobotControlPage } from '@/pages/RobotControlPage';
 import { RobotLogPage } from '@/pages/RobotLogPage';
+import { UserPermissionPage } from '@/pages/UserPermissionPage';
 
 export function App() {
   return (
@@ -29,7 +30,9 @@ export function App() {
             <Route path="/delivery" element={<PlaceholderPage title="배달 작업" />} />
             <Route path="/notifications" element={<PlaceholderPage title="이상 상태 알림" />} />
             <Route path="/logs" element={<RobotLogPage />} />
-            <Route path="/users" element={<PlaceholderPage title="사용자 · 권한" />} />
+            <Route element={<RequireAdmin />}>
+              <Route path="/users" element={<UserPermissionPage />} />
+            </Route>
           </Route>
         </Route>
         <Route path="/login" element={<LoginPage />} />
@@ -42,5 +45,12 @@ export function App() {
 function RequireAuth() {
   const { data: user } = useSuspenseQuery(authQuery.me());
   if (user === null) return <Navigate to="/login" replace />;
+  return <Outlet />;
+}
+
+// 관리자가 아니면 주소를 직접 입력해도 첫 화면으로 돌려보냄
+function RequireAdmin() {
+  const { data: user } = useSuspenseQuery(authQuery.me());
+  if (user?.role !== 'admin') return <Navigate to="/" replace />;
   return <Outlet />;
 }

@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { CardHeader } from '@/components/CardHeader/CardHeader';
 import { Pagination } from '@/components/Pagination/Pagination';
 import { Segmented } from '@/components/Segmented/Segmented';
-import { LogCard } from '@/domains/RobotLog/components/LogCard';
+import { Card } from '@/components/Card/Card';
 import { LogTableSkeleton } from '@/domains/RobotLog/components/LogSkeletons';
 import { LogStateMessage } from '@/domains/RobotLog/components/LogStateMessage';
 import { RobotLogTable } from '@/domains/RobotLog/components/RobotLogTable';
@@ -93,7 +93,7 @@ function Body({ list }: Props) {
   );
 }
 
-const Root = styled(LogCard)`
+const Root = styled(Card)`
   align-items: flex-end;
   gap: ${space[16]}px;
 `;
