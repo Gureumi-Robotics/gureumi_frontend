@@ -4,6 +4,8 @@ export const colors = {
   bg: { page: '#f4f4f6', surface: '#fdfdfd' },
   border: '#e0e0e0',
   divider: '#f0f0f0',
+  // 모달 뒤 화면을 가리는 막 (AntD colorBgMask와 같은 값)
+  backdrop: 'rgb(0 0 0 / 45%)',
   error: { fg: '#cf1322', bg: '#fff2f0', border: '#ffccc7' },
   warning: { fg: '#d48806', bg: '#fffbe6', border: '#ffe58f' },
   success: { fg: '#389e0d', bg: '#f6ffed', border: '#b7eb8f' },
