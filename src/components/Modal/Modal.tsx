@@ -3,8 +3,6 @@ import styled from '@emotion/styled';
 import { colors, fontWeight, radius, shadow, space, typography } from '@/styles/tokens';
 
 const MODAL_WIDTH = 440;
-// 모달 뒤 화면을 어둡게 가리는 막 (AntD Modal mask와 같은 농도)
-const BACKDROP_COLOR = 'rgb(0 0 0 / 45%)';
 
 interface Props {
   open: boolean;
@@ -60,7 +58,7 @@ const Dialog = styled.dialog`
   box-shadow: ${shadow.md};
   color: ${colors.text.primary};
   &::backdrop {
-    background: ${BACKDROP_COLOR};
+    background: ${colors.backdrop};
   }
 `;
 const Content = styled.div`
