@@ -50,6 +50,11 @@ export function MainLayout() {
   const { data: user } = useSuspenseQuery(authQuery.me());
   const name = user?.name ?? '';
   const username = user?.username;
+  const isAdmin = user?.role === 'admin';
+  const visibleGroups = navigationGroups.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => isAdmin || !item.adminOnly),
+  }));
   const connectRobotStatus = useRobotStatusStore((state) => state.connect);
   const serverConnected = useRobotStatusStore((state) => state.connectionStatus === 'connected');
   const statusUnauthorized = useRobotStatusStore(
@@ -83,7 +88,7 @@ export function MainLayout() {
     <AppLayout
       sidebar={
         <Sidebar
-          groups={navigationGroups}
+          groups={visibleGroups}
           collapsed={collapsed}
           onToggle={() => setCollapsed((prev) => !prev)}
           user={{
