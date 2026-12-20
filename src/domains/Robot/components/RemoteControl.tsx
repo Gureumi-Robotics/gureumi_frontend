@@ -51,7 +51,7 @@ export function RemoteControl({ control, locked }: Props) {
     <>
       <StatusText role="status">
         {connectionStatus === 'unauthorized'
-          ? '로그인이 필요합니다'
+          ? '조작 권한이 없습니다'
           : activeCommand
             ? `${activeLabel} 명령 전송 중`
             : '명령 전송 중지'}
