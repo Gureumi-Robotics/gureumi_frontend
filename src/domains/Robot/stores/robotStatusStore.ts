@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { ROBOT_SOCKET_BASE_URL } from '@/domains/Robot/constants/socket';
 import { isHoldingControl, type RobotState } from '@/domains/Robot/remotes/robotState';
 import {
   connectRobotStatusSocket,
@@ -28,6 +29,7 @@ export const useRobotStatusStore = create<RobotStatusStore>((set) => ({
   ...initialState,
   connect: (username) => {
     const disconnect = connectRobotStatusSocket(
+      `${ROBOT_SOCKET_BASE_URL}/ws/robot-status`,
       (jetsonStatus) => set({ jetsonStatus }),
       (connectionStatus) =>
         set(
