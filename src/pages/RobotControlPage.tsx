@@ -17,6 +17,7 @@ const connectionLabels: Record<ConnectionStatus, string> = {
   connecting: '연결 중',
   connected: '연결됨',
   reconnecting: '연결 끊김 - 3초 간격으로 재연결 시도 중',
+  unauthorized: '로봇 조회 권한이 없습니다',
 };
 
 export function RobotControlPage() {

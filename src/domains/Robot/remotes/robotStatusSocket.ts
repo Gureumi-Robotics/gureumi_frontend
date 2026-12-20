@@ -1,13 +1,14 @@
-import { ROBOT_SOCKET_BASE_URL } from '@/domains/Robot/constants/socket';
-import { parseRobotState, type RobotState } from '@/domains/Robot/remotes/robotState';
+import { parseRobotState, type RobotState } from './robotState.ts';
 
 export type JetsonStatus = 0 | 1;
 
-export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting';
+export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'unauthorized';
 
 const RECONNECT_DELAY_MS = 3 * 1000;
+const POLICY_VIOLATION = 1008;
 
 export function connectRobotStatusSocket(
+  url: string,
   onStatus: (status: JetsonStatus) => void,
   onConnectionChange: (status: ConnectionStatus) => void,
   onRobotState: (state: RobotState) => void,
@@ -19,7 +20,7 @@ export function connectRobotStatusSocket(
   function connect() {
     if (disposed) return;
 
-    const currentSocket = new WebSocket(`${ROBOT_SOCKET_BASE_URL}/ws/robot-status`);
+    const currentSocket = new WebSocket(url);
     socket = currentSocket;
 
     currentSocket.onopen = () => {
@@ -63,6 +64,12 @@ export function connectRobotStatusSocket(
     currentSocket.onclose = (event) => {
       console.log('[Jetson] 웹소켓 연결 종료:', event.code);
       if (disposed) return;
+
+      // 다시 연결해도 거절되므로 재연결 중단
+      if (event.code === POLICY_VIOLATION) {
+        onConnectionChange('unauthorized');
+        return;
+      }
 
       onConnectionChange('reconnecting');
       reconnectTimer = setTimeout(() => {
