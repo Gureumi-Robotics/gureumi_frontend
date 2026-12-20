@@ -34,7 +34,6 @@ const navigationGroups: NavigationGroup[] = [
   },
 ];
 
-// 최소 폭(1280px) 화면에서는 사이드바 접힘이 기본
 const SIDEBAR_COLLAPSE_QUERY = `(max-width: ${LAYOUT_MIN_WIDTH}px)`;
 
 const roleLabels: Record<Role, string> = {
@@ -53,6 +52,9 @@ export function MainLayout() {
   const username = user?.username;
   const connectRobotStatus = useRobotStatusStore((state) => state.connect);
   const serverConnected = useRobotStatusStore((state) => state.connectionStatus === 'connected');
+  const statusUnauthorized = useRobotStatusStore(
+    (state) => state.connectionStatus === 'unauthorized',
+  );
   const queryClient = useQueryClient();
   const logout = useMutation({
     mutationFn: postLogout,
@@ -64,6 +66,11 @@ export function MainLayout() {
     .find((item) => matchPath({ path: item.to, end: false }, pathname));
 
   useEffect(() => connectRobotStatus(username), [connectRobotStatus, username]);
+
+  // 1008은 세션 만료일 수도 있어 로그인 정보 재확인, 만료면 RequireAuth가 로그인 화면으로 이동
+  useEffect(() => {
+    if (statusUnauthorized) queryClient.invalidateQueries({ queryKey: authKeys.me });
+  }, [statusUnauthorized, queryClient]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(SIDEBAR_COLLAPSE_QUERY);

@@ -1,6 +1,7 @@
+import { useEffect } from 'react';
 import styled from '@emotion/styled';
-import { useSuspenseQuery } from '@tanstack/react-query';
-import { authQuery } from '@/domains/Auth/hooks/authQuery';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { authKeys, authQuery } from '@/domains/Auth/hooks/authQuery';
 import { MapPreview } from '@/domains/Map/components/MapPreview';
 import { ModeSwitchButton } from '@/domains/Robot/components/ModeSwitchButton';
 import { RemoteControl } from '@/domains/Robot/components/RemoteControl';
@@ -30,6 +31,13 @@ export function RobotControlPage() {
 
   const serverOwner = robotState && getControlOwner(robotState.controlHolder, username);
   const control = useRobotControl(serverOwner !== null && serverOwner !== 'other');
+  const controlUnauthorized = control.connectionStatus === 'unauthorized';
+  const queryClient = useQueryClient();
+
+  // 조작 소켓 1008도 세션 만료일 수 있어 로그인 정보 재확인
+  useEffect(() => {
+    if (controlUnauthorized) queryClient.invalidateQueries({ queryKey: authKeys.me });
+  }, [controlUnauthorized, queryClient]);
 
   let signalText = '상태 확인 불가';
   if (connectionStatus === 'connected') {
