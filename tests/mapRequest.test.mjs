@@ -165,6 +165,7 @@ test('SVG가 정상이면 PNG 요청과 해독 없이 표시하고 BE 행렬을 
   const result = await run();
   assert.equal(result.imageSrc, 'data:image/svg+xml;base64,aW1hZ2U=');
   assert.equal(result.imageFormat, 'svg');
+  assert.equal(result.svgText, 'image');
   assert.deepEqual(result.metadata.display.matrix, [0, 1, -1, 0, 95, 0]);
   assert.deepEqual(result.warnings, []);
   assert.equal(requests.length, 2);
@@ -176,6 +177,7 @@ test('서버가 SVG를 제외하면 PNG와 경고를 반환하고 SVG는 요청�
   const { run, requests } = setup(t);
   const result = await run();
   assert.equal(result.imageFormat, 'png');
+  assert.equal(result.svgText, undefined);
   assert.equal(result.imageSrc, 'data:image/png;base64,aW1hZ2U=');
   assert.deepEqual(result.warnings, ['SVG_MISSING']);
   assert.equal(requests.length, 2);
