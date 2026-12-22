@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { AlertBanner } from '@/components/AlertBanner/AlertBanner';
 import { mapQuery } from '@/domains/Map/hooks/mapQuery';
 import { getMapErrorMessage } from '@/domains/Map/remotes/mapRequest';
+import { MapCanvas } from '@/domains/Map/components/MapCanvas';
+import { mapWarningMessages } from '@/domains/Map/remotes/mapMetadata';
 import { colors, radius, space, strokeWeight, typography } from '@/styles/tokens';
 
 const TEMP_MAP_MIN_HEIGHT = 240;
@@ -14,21 +16,8 @@ export function MapPreview({ mapId = 'room' }: { mapId?: string }) {
 
   let content;
   if (query.data) {
-    const { metadata, imageSrc } = query.data;
-    content = (
-      <MapImage
-        viewBox={`0 0 ${metadata.height} ${metadata.width}`}
-        role="img"
-        aria-label={`${metadata.map_id} 지도`}
-      >
-        <image
-          href={imageSrc}
-          width={metadata.width}
-          height={metadata.height}
-          transform={`translate(${metadata.height} 0) rotate(90)`}
-        />
-      </MapImage>
-    );
+    const { metadata, imageSrc, imageFormat } = query.data;
+    content = <MapCanvas metadata={metadata} imageSrc={imageSrc} imageFormat={imageFormat} />;
   } else if (query.isPending) {
     content = <Message role="status">지도를 불러오는 중입니다.</Message>;
   } else {
@@ -38,6 +27,13 @@ export function MapPreview({ mapId = 'room' }: { mapId?: string }) {
   return (
     <Root aria-label="실내 지도" aria-busy={query.isFetching}>
       <Content>{content}</Content>
+      {query.data?.warnings.map((code) => (
+        <AlertBanner
+          key={code}
+          tone={code === 'SVG_MISSING' ? 'info' : 'warning'}
+          title={mapWarningMessages[code]}
+        />
+      ))}
       {query.data && query.isError && (
         <AlertBanner
           tone="warning"
@@ -56,7 +52,6 @@ const Root = styled.section`
   min-width: 0;
   min-height: ${TEMP_MAP_MIN_HEIGHT}px;
   height: calc(${TEMP_MAP_VIEWPORT_HEIGHT}vh - ${TEMP_MAP_HEIGHT_OFFSET}px);
-  overflow: hidden;
   padding: ${space[24]}px;
   border: ${strokeWeight[1]}px solid ${colors.border};
   border-radius: ${radius.lg}px;
@@ -68,14 +63,6 @@ const Content = styled.div`
   min-height: 0;
   display: grid;
   place-items: center;
-`;
-
-const MapImage = styled.svg`
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  image-rendering: pixelated;
 `;
 
 const Message = styled.p`
