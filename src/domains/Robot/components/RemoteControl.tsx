@@ -47,15 +47,15 @@ export function RemoteControl({ control, locked }: Props) {
     stop();
   }
 
+  function getStatusText() {
+    if (connectionStatus === 'unauthorized') return '조작 권한이 없습니다';
+    if (activeCommand) return `${activeLabel} 명령 전송 중`;
+    return '명령 전송 중지';
+  }
+
   return (
     <>
-      <StatusText role="status">
-        {connectionStatus === 'unauthorized'
-          ? '조작 권한이 없습니다'
-          : activeCommand
-            ? `${activeLabel} 명령 전송 중`
-            : '명령 전송 중지'}
-      </StatusText>
+      <StatusText role="status">{getStatusText()}</StatusText>
       <Grid role="group" aria-label="로봇 원격 조작">
         {controls.map(({ id, label, command }) => (
           <ControlButton
