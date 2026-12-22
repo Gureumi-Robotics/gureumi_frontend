@@ -28,6 +28,10 @@ function setup(t, { failures = [], decode, width = 80, type = 'image/png' } = {}
           negate: 0,
           occupied_thresh: 0.65,
           free_thresh: 0.25,
+          svg_url: null,
+          svg_version: null,
+          display: { width: 95, height: 80, matrix: [0, 1, -1, 0, 95, 0] },
+          warnings: [],
         };
       } else {
         const status = failures[imageCount++];
