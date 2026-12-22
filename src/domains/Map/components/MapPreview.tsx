@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { AlertBanner } from '@/components/AlertBanner/AlertBanner';
 import { mapQuery } from '@/domains/Map/hooks/mapQuery';
 import { getMapErrorMessage } from '@/domains/Map/remotes/mapRequest';
-import { MapCanvas, MAP_CANVAS_HEIGHT } from '@/domains/Map/components/MapCanvas';
+import { MapCanvas } from '@/domains/Map/components/MapCanvas';
+import { MAP_CANVAS_HEIGHT, MapSurface } from '@/domains/Map/components/MapSurface';
 import { mapWarningMessages } from '@/domains/Map/remotes/mapMetadata';
 import { colors, radius, space, typography } from '@/styles/tokens';
 
@@ -17,7 +18,11 @@ export function MapPreview({ mapId = 'room' }: { mapId?: string }) {
   let content;
   if (query.data) {
     const { metadata, imageSrc, imageFormat } = query.data;
-    content = <MapCanvas metadata={metadata} imageSrc={imageSrc} imageFormat={imageFormat} />;
+    content = (
+      <MapSurface>
+        <MapCanvas metadata={metadata} imageSrc={imageSrc} imageFormat={imageFormat} />
+      </MapSurface>
+    );
   } else if (query.isPending) {
     content = <Message role="status">지도를 불러오는 중입니다.</Message>;
   } else {
