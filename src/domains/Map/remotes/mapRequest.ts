@@ -1,6 +1,13 @@
 import { isAxiosError, type AxiosInstance } from 'axios';
-import { resolveMapImageUrl } from '../utils/mapImageUrl.ts';
-import { MAP_ID_PATTERN, parseMapMetadata } from './mapMetadata.ts';
+import { resolveMapImageUrl } from '@/domains/Map/utils/mapImageUrl.ts';
+import {
+  MAP_ID_PATTERN,
+  parseMapMetadata,
+  type MapMetadata,
+  type ClientWarningCode,
+} from '@/domains/Map/remotes/mapMetadata.ts';
+
+const SVG_REQUEST_TIMEOUT_MS = 5_000;
 
 function readImage(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -11,24 +18,32 @@ function readImage(blob: Blob): Promise<string> {
   });
 }
 
-async function requestMap(
+export interface MapResult {
+  metadata: MapMetadata;
+  imageSrc: string;
+  imageFormat: 'svg' | 'png';
+  warnings: ClientWarningCode[];
+}
+
+async function loadImage(
   client: AxiosInstance,
-  mapId: string,
+  url: string,
+  mime: 'image/png' | 'image/svg+xml',
+  metadata: MapMetadata,
   signal: AbortSignal,
   pageUrl: string,
 ) {
-  const { data } = await client.get<unknown>(`/maps/${mapId}`, { signal });
-  const metadata = parseMapMetadata(data);
-  if (metadata.map_id !== mapId) throw new Error('요청한 지도와 응답 정보가 다릅니다.');
-  const imageUrl = resolveMapImageUrl(metadata.image_url, client.defaults.baseURL, pageUrl);
+  const imageUrl = resolveMapImageUrl(url, client.defaults.baseURL, pageUrl);
   const image = await client.get<Blob>(imageUrl, {
     signal,
     responseType: 'blob',
+    ...(mime === 'image/svg+xml' ? { timeout: SVG_REQUEST_TIMEOUT_MS } : {}),
   });
-  if (image.data.type !== 'image/png') throw new Error('지도 이미지 형식이 올바르지 않습니다.');
-  const imageSrc = await readImage(image.data);
+  if (image.data.type.split(';')[0] !== mime)
+    throw new Error('지도 이미지 형식이 올바르지 않습니다.');
+  const src = await readImage(image.data);
   const decoded = new Image();
-  decoded.src = imageSrc;
+  decoded.src = src;
   try {
     await decoded.decode();
   } catch {
@@ -39,7 +54,51 @@ async function requestMap(
     throw new Error('지도 이미지 크기가 지도 정보와 일치하지 않습니다.');
   }
   signal.throwIfAborted();
-  return { metadata, imageSrc };
+  return src;
+}
+
+async function requestMap(
+  client: AxiosInstance,
+  mapId: string,
+  signal: AbortSignal,
+  pageUrl: string,
+  onSvgConflict: 'throw' | 'fallback',
+): Promise<MapResult> {
+  const { data } = await client.get<unknown>(`/maps/${mapId}`, { signal });
+  const metadata = parseMapMetadata(data);
+  if (metadata.map_id !== mapId) throw new Error('요청한 지도와 응답 정보가 다릅니다.');
+  const warnings: MapResult['warnings'] = metadata.warnings.map(({ code }) => code);
+  if (metadata.svg_url) {
+    try {
+      const imageSrc = await loadImage(
+        client,
+        metadata.svg_url,
+        'image/svg+xml',
+        metadata,
+        signal,
+        pageUrl,
+      );
+      return { metadata, imageSrc, imageFormat: 'svg', warnings };
+    } catch (error) {
+      signal.throwIfAborted();
+      if (
+        isAxiosError(error) &&
+        (error.response?.status === 401 ||
+          (onSvgConflict === 'throw' && error.response?.status === 409))
+      )
+        throw error;
+      warnings.push('SVG_LOAD_FAILED');
+    }
+  }
+  const imageSrc = await loadImage(
+    client,
+    metadata.image_url,
+    'image/png',
+    metadata,
+    signal,
+    pageUrl,
+  );
+  return { metadata, imageSrc, imageFormat: 'png', warnings };
 }
 
 export async function fetchMap(
@@ -50,10 +109,10 @@ export async function fetchMap(
 ) {
   if (!MAP_ID_PATTERN.test(mapId)) throw new Error('지도 ID가 올바르지 않습니다.');
   try {
-    return await requestMap(client, mapId, signal, pageUrl);
+    return await requestMap(client, mapId, signal, pageUrl, 'throw');
   } catch (error) {
     if (!isAxiosError(error) || error.response?.status !== 409) throw error;
-    return requestMap(client, mapId, signal, pageUrl);
+    return requestMap(client, mapId, signal, pageUrl, 'fallback');
   }
 }
 
