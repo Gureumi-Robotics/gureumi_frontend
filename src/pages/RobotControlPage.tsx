@@ -11,7 +11,8 @@ import type { ConnectionStatus } from '@/domains/Robot/remotes/robotStatusSocket
 import { useRobotStatusStore } from '@/domains/Robot/stores/robotStatusStore';
 import { colors, radius, space, strokeWeight } from '@/styles/tokens';
 
-const TEMP_CONTROL_PANEL_WIDTH = 400;
+const MAP_PANEL_MAX_WIDTH = 1156;
+const CONTROL_PANEL_MIN_WIDTH = 400;
 
 const connectionLabels: Record<ConnectionStatus, string> = {
   connecting: '연결 중',
@@ -61,7 +62,10 @@ export function RobotControlPage() {
 
 const Layout = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 1fr) ${TEMP_CONTROL_PANEL_WIDTH}px;
+  grid-template-columns: minmax(0, ${MAP_PANEL_MAX_WIDTH}px) minmax(
+      ${CONTROL_PANEL_MIN_WIDTH}px,
+      1fr
+    );
   gap: ${space[24]}px;
   align-items: start;
 `;

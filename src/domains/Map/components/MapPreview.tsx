@@ -1,18 +1,18 @@
+import { useId } from 'react';
 import styled from '@emotion/styled';
 import { useQuery } from '@tanstack/react-query';
 import { AlertBanner } from '@/components/AlertBanner/AlertBanner';
 import { mapQuery } from '@/domains/Map/hooks/mapQuery';
 import { getMapErrorMessage } from '@/domains/Map/remotes/mapRequest';
-import { MapCanvas } from '@/domains/Map/components/MapCanvas';
+import { MapCanvas, MAP_CANVAS_HEIGHT } from '@/domains/Map/components/MapCanvas';
 import { mapWarningMessages } from '@/domains/Map/remotes/mapMetadata';
-import { colors, radius, space, strokeWeight, typography } from '@/styles/tokens';
+import { colors, radius, space, typography } from '@/styles/tokens';
 
-const TEMP_MAP_MIN_HEIGHT = 240;
-const TEMP_MAP_VIEWPORT_HEIGHT = 50;
-const TEMP_MAP_HEIGHT_OFFSET = 80;
+const HEADER_MIN_HEIGHT = 44;
 
 export function MapPreview({ mapId = 'room' }: { mapId?: string }) {
   const query = useQuery(mapQuery.detail(mapId));
+  const titleId = useId();
 
   let content;
   if (query.data) {
@@ -25,7 +25,10 @@ export function MapPreview({ mapId = 'room' }: { mapId?: string }) {
   }
 
   return (
-    <Root aria-label="실내 지도" aria-busy={query.isFetching}>
+    <Root aria-labelledby={titleId} aria-busy={query.isFetching}>
+      <Header>
+        <h2 id={titleId}>실시간 관제 맵</h2>
+      </Header>
       <Content>{content}</Content>
       {query.data?.warnings.map((code) => (
         <AlertBanner
@@ -49,20 +52,28 @@ const Root = styled.section`
   display: flex;
   flex-direction: column;
   gap: ${space[16]}px;
+  width: 100%;
   min-width: 0;
-  min-height: ${TEMP_MAP_MIN_HEIGHT}px;
-  height: calc(${TEMP_MAP_VIEWPORT_HEIGHT}vh - ${TEMP_MAP_HEIGHT_OFFSET}px);
   padding: ${space[24]}px;
-  border: ${strokeWeight[1]}px solid ${colors.border};
   border-radius: ${radius.lg}px;
   background: ${colors.bg.surface};
 `;
 
+const Header = styled.div`
+  display: flex;
+  align-items: center;
+  min-height: ${HEADER_MIN_HEIGHT}px;
+  h2 {
+    margin: 0;
+    ${typography.headingSm};
+  }
+`;
+
 const Content = styled.div`
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: ${MAP_CANVAS_HEIGHT}px;
 `;
 
 const Message = styled.p`
