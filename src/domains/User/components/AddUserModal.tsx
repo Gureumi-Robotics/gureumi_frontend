@@ -4,7 +4,7 @@ import { Button } from '@/components/Button/Button';
 import { FormField } from '@/components/FormField/FormField';
 import { Modal } from '@/components/Modal/Modal';
 import { Segmented } from '@/components/Segmented/Segmented';
-import { TextInput } from '@/components/TextInput/TextInput';
+import { TextField } from '@/components/TextField/TextField';
 import { roleLabels } from '@/domains/Auth/constants/role';
 import { roles, type Role } from '@/domains/Auth/remotes/auth';
 import type { PostUserParams } from '@/domains/User/remotes/users';
@@ -44,7 +44,8 @@ export function AddUserModal({ onClose }: Props) {
       <Form id={formId} onSubmit={handleSubmit}>
         <Row>
           <FormField label="이름">
-            <TextInput
+            <TextField
+              size="middle"
               required
               maxLength={30}
               placeholder="이름 입력"
@@ -54,7 +55,8 @@ export function AddUserModal({ onClose }: Props) {
           </FormField>
           <FormField label="아이디">
             {/* 백엔드 규칙: 4~20자 영문·숫자·밑줄 */}
-            <TextInput
+            <TextField
+              size="middle"
               required
               minLength={4}
               maxLength={20}
@@ -76,7 +78,8 @@ export function AddUserModal({ onClose }: Props) {
           />
         </RoleField>
         <FormField label="첫 비밀번호">
-          <TextInput
+          <TextField
+            size="middle"
             required
             type="password"
             autoComplete="new-password"
