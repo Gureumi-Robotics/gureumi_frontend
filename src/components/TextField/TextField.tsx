@@ -2,16 +2,24 @@ import type { InputHTMLAttributes, ReactNode } from 'react';
 import styled from '@emotion/styled';
 import { colors, controlHeight, radius, space, strokeWeight, typography } from '@/styles/tokens';
 
-export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
-  /** 문자열이면 테두리를 빨갛게 바꾸고 메시지도 보여줌, true면 테두리만 */
+export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
+  /** large 52px(로그인 등), middle 40px(폼·모달). Button size와 같은 이름 */
+  size?: 'large' | 'middle';
   error?: string | boolean;
   trailingIcon?: ReactNode;
 }
 
-export function TextField({ error, trailingIcon, className, style, ...props }: TextFieldProps) {
+export function TextField({
+  size = 'large',
+  error,
+  trailingIcon,
+  className,
+  style,
+  ...props
+}: TextFieldProps) {
   return (
     <Root className={className} style={style}>
-      <InputBox data-error={Boolean(error) || undefined}>
+      <InputBox data-size={size} data-error={Boolean(error) || undefined}>
         <Field {...props} />
         {trailingIcon}
       </InputBox>
@@ -36,7 +44,16 @@ const InputBox = styled.div`
   border: ${strokeWeight[1]}px solid ${colors.border};
   border-radius: ${radius.md}px;
 
-  &:has(input:hover) {
+  &[data-size='middle'] {
+    gap: ${space[8]}px;
+    height: ${controlHeight.md}px;
+    padding: 0 ${space[12]}px;
+  }
+  &[data-size='middle'] input {
+    ${typography.bodyMd};
+  }
+
+  &:has(input:hover:not(:read-only)) {
     background: ${colors.bg.page};
   }
   &:has(input:focus) {
@@ -44,6 +61,10 @@ const InputBox = styled.div`
     border-color: ${colors.brand.primary};
     padding: 0 ${space[16] - 1}px;
   }
+  &[data-size='middle']:has(input:focus) {
+    padding: 0 ${space[12] - 1}px;
+  }
+  &:has(input:read-only),
   &:has(input:disabled) {
     background: ${colors.bg.page};
   }
@@ -64,6 +85,9 @@ const Field = styled.input`
 
   &::placeholder {
     color: ${colors.text.disabled};
+  }
+  &:read-only {
+    color: ${colors.text.secondary};
   }
   &:disabled {
     color: ${colors.text.disabled};
