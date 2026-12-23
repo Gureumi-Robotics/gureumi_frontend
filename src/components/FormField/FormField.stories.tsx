@@ -3,25 +3,31 @@ import { fn } from 'storybook/test';
 import { FormField } from './FormField';
 import { Icon } from '@/components/Icon/Icon';
 import { Select } from '@/components/Select/Select';
-import { TextInput } from '@/components/TextInput/TextInput';
+import { TextField } from '@/components/TextField/TextField';
+import { colors } from '@/styles/tokens';
 
 const meta = {
   title: 'Common/FormField',
   component: FormField,
   parameters: { layout: 'padded' },
   decorators: [(Story) => <div style={{ width: 360 }}>{Story()}</div>],
-  args: { label: '이름', children: <TextInput defaultValue="운영자 B" /> },
+  args: { label: '이름', children: <TextField size="middle" defaultValue="운영자 B" /> },
   argTypes: { children: { control: false } },
 } satisfies Meta<typeof FormField>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const WithTextInput: Story = {};
+export const WithTextField: Story = {};
 export const WithReadOnly: Story = {
   args: {
     label: '아이디',
     children: (
-      <TextInput defaultValue="operator_b" readOnly suffix={<Icon name="lock" size={14} />} />
+      <TextField
+        size="middle"
+        defaultValue="operator_b"
+        readOnly
+        trailingIcon={<Icon name="lock" size={14} color={colors.text.disabled} />}
+      />
     ),
   },
 };

@@ -5,7 +5,7 @@ import { FormField } from '@/components/FormField/FormField';
 import { Icon } from '@/components/Icon/Icon';
 import { Segmented } from '@/components/Segmented/Segmented';
 import { Select } from '@/components/Select/Select';
-import { TextInput } from '@/components/TextInput/TextInput';
+import { TextField } from '@/components/TextField/TextField';
 import { roleLabels } from '@/domains/Auth/constants/role';
 import { roles, type Role } from '@/domains/Auth/remotes/auth';
 import type { UserDetail } from '@/domains/User/remotes/users';
@@ -41,16 +41,18 @@ export function AccountForm({ user, value, onChange, isSelf }: Props) {
     <Root aria-labelledby={titleId}>
       <Title id={titleId}>계정 정보</Title>
       <FormField label="이름">
-        <TextInput
+        <TextField
+          size="middle"
           value={value.name}
           onChange={(event) => onChange({ ...value, name: event.target.value })}
         />
       </FormField>
       <FormField label="아이디">
-        <TextInput
+        <TextField
+          size="middle"
           value={user.username}
           readOnly
-          suffix={<Icon name="lock" size={LOCK_ICON_SIZE} />}
+          trailingIcon={<Icon name="lock" size={LOCK_ICON_SIZE} color={colors.text.disabled} />}
         />
       </FormField>
       <FormField label="역할">
