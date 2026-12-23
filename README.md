@@ -5,19 +5,29 @@ React + Vite + TypeScript / Emotion / TanStack Query + Zustand
 ## 시작하기
 
 ```bash
-pnpm install
-cp .env.example .env
-pnpm run dev
+brew install node
+npm install --global pnpm@10.33.4
 ```
 
-| 스크립트               | 설명                       |
-| ---------------------- | -------------------------- |
-| `pnpm run dev`         | 개발 서버                  |
-| `pnpm run build`       | 타입 체크 + 프로덕션 빌드  |
-| `pnpm run typecheck`   | 타입 체크만                |
-| `pnpm run lint`        | ESLint                     |
-| `pnpm storybook`       | Storybook 개발 서버 (6006) |
-| `pnpm build-storybook` | Storybook 정적 빌드        |
+```bash
+pnpm install
+```
+
+개발 서버를 실행합니다.
+
+```bash
+pnpm dev:local
+```
+
+| 스크립트               | 설명                         |
+| ---------------------- | ---------------------------- |
+| `pnpm dev:local`       | 로컬 BE에 연결하는 개발 서버 |
+| `pnpm run dev`         | 개발 서버 (.env 필요)        |
+| `pnpm run build`       | 타입 체크 + 프로덕션 빌드    |
+| `pnpm run typecheck`   | 타입 체크만                  |
+| `pnpm run lint`        | ESLint                       |
+| `pnpm storybook`       | Storybook 개발 서버 (6006)   |
+| `pnpm build-storybook` | Storybook 정적 빌드          |
 
 ## 폴더 구조
 
