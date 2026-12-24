@@ -34,7 +34,6 @@ const Canvas = styled.svg`
   width: 100%;
   height: ${MAP_CANVAS_HEIGHT}px;
   flex-shrink: 0;
-  margin-inline: auto;
   padding: ${space[24]}px;
   background-color: ${colors.bg.page};
   background-image:
