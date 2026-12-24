@@ -102,6 +102,14 @@ const Filters = styled(Segmented<UserFilter>)`
   display: flex;
   gap: ${space[4]}px;
   padding: ${space[4]}px;
+  > label {
+    flex: 1;
+    text-align: center;
+  }
+  > label > span {
+    padding-inline: ${space[8]}px;
+    white-space: nowrap;
+  }
 `;
 const Note = styled.p`
   display: flex;
