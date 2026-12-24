@@ -1,12 +1,27 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import axios, { AxiosError } from 'axios';
-import { fetchMap } from '../src/domains/Map/remotes/mapRequest.ts';
+import { fetchMap, getMapErrorMessage } from '@/domains/Map/remotes/mapRequest.ts';
 
-function setup(t, { failures = [], decode, width = 80, type = 'image/png' } = {}) {
+function setup(
+  t,
+  {
+    failures = [],
+    decode,
+    width = 80,
+    type = 'image/png',
+    svg = false,
+    svgFailures = [],
+    svgType = 'image/svg+xml',
+    svgWidth = 80,
+    svgDecode,
+    svgUrl,
+  } = {},
+) {
   const requests = [];
   let metadataCount = 0;
   let imageCount = 0;
+  let svgCount = 0;
   const controller = new AbortController();
   const client = axios.create({
     baseURL: 'https://api.example.com',
@@ -28,9 +43,17 @@ function setup(t, { failures = [], decode, width = 80, type = 'image/png' } = {}
           negate: 0,
           occupied_thresh: 0.65,
           free_thresh: 0.25,
+          svg_url: svg
+            ? (svgUrl ??
+              `/maps/room/map.svg?version=${(metadataCount === 1 ? 'c' : 'd').repeat(64)}`)
+            : null,
+          svg_version: svg ? (metadataCount === 1 ? 'c' : 'd').repeat(64) : null,
+          display: { width: 95, height: 80, matrix: [0, 1, -1, 0, 95, 0] },
+          warnings: svg ? [] : [{ code: 'SVG_MISSING', message: 'no svg' }],
         };
       } else {
-        const status = failures[imageCount++];
+        const isSvg = config.url.includes('/map.svg');
+        const status = isSvg ? svgFailures[svgCount++] : failures[imageCount++];
         if (status) {
           throw new AxiosError('Request failed', undefined, config, undefined, {
             status,
@@ -40,7 +63,7 @@ function setup(t, { failures = [], decode, width = 80, type = 'image/png' } = {}
             data: {},
           });
         }
-        data = new Blob(['image'], { type });
+        data = new Blob(['image'], { type: isSvg ? svgType : type });
       }
       return { data, status: 200, statusText: 'OK', headers: {}, config };
     },
@@ -48,15 +71,19 @@ function setup(t, { failures = [], decode, width = 80, type = 'image/png' } = {}
 
   class FakeFileReader {
     result = 'data:image/png;base64,aW1hZ2U=';
-    readAsDataURL() {
+    readAsDataURL(blob) {
+      this.result = `data:${blob.type};base64,aW1hZ2U=`;
       this.onload();
     }
   }
   class FakeImage {
-    naturalWidth = width;
+    get naturalWidth() {
+      return this.src?.includes('svg+xml') ? svgWidth : width;
+    }
     naturalHeight = 95;
     async decode() {
-      await decode?.(controller);
+      if (this.src?.includes('svg+xml')) await svgDecode?.(controller);
+      else await decode?.(controller);
     }
   }
   for (const [name, value] of Object.entries({ FileReader: FakeFileReader, Image: FakeImage })) {
@@ -126,3 +153,111 @@ test('해독 중 취소된 요청은 이미지 오류로 바꾸지 않는다', a
   });
   await assert.rejects(run, { name: 'AbortError' });
 });
+
+test('SVG가 정상이면 PNG 요청과 해독 없이 표시하고 BE 행렬을 유지한다', async (t) => {
+  const { run, requests } = setup(t, {
+    svg: true,
+    failures: [500],
+    decode: () => {
+      throw new Error('PNG must not be decoded');
+    },
+  });
+  const result = await run();
+  assert.equal(result.imageSrc, 'data:image/svg+xml;base64,aW1hZ2U=');
+  assert.equal(result.imageFormat, 'svg');
+  assert.deepEqual(result.metadata.display.matrix, [0, 1, -1, 0, 95, 0]);
+  assert.deepEqual(result.warnings, []);
+  assert.equal(requests.length, 2);
+  assert.ok(requests[1].includes('/map.svg'));
+  assert.ok(!requests.some((url) => url.includes('/image.png')));
+});
+
+test('서버가 SVG를 제외하면 PNG와 경고를 반환하고 SVG는 요청하지 않는다', async (t) => {
+  const { run, requests } = setup(t);
+  const result = await run();
+  assert.equal(result.imageFormat, 'png');
+  assert.equal(result.imageSrc, 'data:image/png;base64,aW1hZ2U=');
+  assert.deepEqual(result.warnings, ['SVG_MISSING']);
+  assert.equal(requests.length, 2);
+});
+
+for (const status of [404, 500]) {
+  test(`SVG ${status} 오류는 지도 전체 오류 대신 PNG로 대체한다`, async (t) => {
+    const { run, requests } = setup(t, { svg: true, svgFailures: [status] });
+    const result = await run();
+    assert.equal(result.imageFormat, 'png');
+    assert.equal(result.imageSrc, 'data:image/png;base64,aW1hZ2U=');
+    assert.deepEqual(result.warnings, ['SVG_LOAD_FAILED']);
+    assert.equal(requests.length, 3);
+  });
+}
+
+test('SVG 409는 메타데이터부터 한 번만 다시 조회한다', async (t) => {
+  const { run, requests } = setup(t, { svg: true, svgFailures: [409] });
+  const result = await run();
+  assert.equal(result.metadata.version, 'b'.repeat(64));
+  assert.equal(result.metadata.svg_version, 'd'.repeat(64));
+  assert.equal(result.imageFormat, 'svg');
+  assert.equal(requests.filter((url) => url === '/maps/room').length, 2);
+});
+
+test('SVG 409가 반복되면 PNG로 대체하고 재조회를 끝낸다', async (t) => {
+  const { run, requests } = setup(t, { svg: true, svgFailures: [409, 409] });
+  const result = await run();
+  assert.equal(result.imageFormat, 'png');
+  assert.equal(result.imageSrc, 'data:image/png;base64,aW1hZ2U=');
+  assert.deepEqual(result.warnings, ['SVG_LOAD_FAILED']);
+  assert.equal(requests.length, 5);
+});
+
+test('SVG MIME이 다르거나 이미지 크기가 다르면 PNG로 대체한다', async (t) => {
+  for (const options of [{ svgType: 'text/html' }, { svgWidth: 81 }]) {
+    const { run } = setup(t, { svg: true, ...options });
+    const result = await run();
+    assert.equal(result.imageFormat, 'png');
+    assert.equal(result.imageSrc, 'data:image/png;base64,aW1hZ2U=');
+    assert.deepEqual(result.warnings, ['SVG_LOAD_FAILED']);
+  }
+});
+
+test('SVG 브라우저 해독 실패는 PNG로 대체한다', async (t) => {
+  const { run } = setup(t, {
+    svg: true,
+    svgDecode: () => {
+      throw new Error('broken SVG');
+    },
+  });
+  const result = await run();
+  assert.equal(result.imageFormat, 'png');
+  assert.equal(result.imageSrc, 'data:image/png;base64,aW1hZ2U=');
+  assert.deepEqual(result.warnings, ['SVG_LOAD_FAILED']);
+});
+
+test('SVG 요청 취소를 PNG 대체 성공으로 바꾸지 않는다', async (t) => {
+  const { run } = setup(t, { svg: true, svgDecode: (controller) => controller.abort() });
+  await assert.rejects(run, (error) => error.name === 'AbortError');
+});
+
+test('다른 출처의 SVG URL에는 인증된 요청을 보내지 않는다', async (t) => {
+  const { run, requests } = setup(t, {
+    svg: true,
+    svgUrl: 'https://other.example.com/maps/room/map.svg',
+  });
+  const result = await run();
+  assert.equal(result.imageFormat, 'png');
+  assert.equal(result.imageSrc, 'data:image/png;base64,aW1hZ2U=');
+  assert.deepEqual(result.warnings, ['SVG_LOAD_FAILED']);
+  assert.equal(requests.length, 2);
+});
+
+for (const failures of [[401], [409, 401]]) {
+  test(`SVG 인증 오류 ${failures.join(' → ')}는 PNG 대체로 숨기지 않는다`, async (t) => {
+    const { run, requests } = setup(t, { svg: true, svgFailures: failures });
+    await assert.rejects(run, (error) => {
+      assert.equal(error.response?.status, 401);
+      assert.equal(getMapErrorMessage(error), '로그인이 만료되었습니다. 다시 로그인해 주세요.');
+      return true;
+    });
+    assert.equal(requests.filter((url) => url === '/maps/room').length, failures.length);
+  });
+}

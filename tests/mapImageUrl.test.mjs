@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { resolveMapImageUrl } from '../src/domains/Map/utils/mapImageUrl.ts';
+import { resolveMapImageUrl } from '@/domains/Map/utils/mapImageUrl.ts';
 
 test('BE가 내려준 절대 URL의 API 접두 경로와 버전을 그대로 사용한다', () => {
   const image = 'https://example.com/api/maps/room/image.png?version=abc';
