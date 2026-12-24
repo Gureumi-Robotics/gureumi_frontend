@@ -1,5 +1,7 @@
 import { useId, useState, type SubmitEvent } from 'react';
 import styled from '@emotion/styled';
+import { useMutation } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { Button } from '@/components/Button/Button';
 import { FormField } from '@/components/FormField/FormField';
 import { Modal } from '@/components/Modal/Modal';
@@ -7,6 +9,7 @@ import { Segmented } from '@/components/Segmented/Segmented';
 import { TextField } from '@/components/TextField/TextField';
 import { roleLabels } from '@/domains/Auth/constants/role';
 import { roles, type Role } from '@/domains/Auth/remotes/auth';
+import { userMutation } from '@/domains/User/hooks/userMutation';
 import type { PostUserParams } from '@/domains/User/remotes/users';
 import { colors, fontWeight, space, typography } from '@/styles/tokens';
 
@@ -14,17 +17,34 @@ const roleOptions = roles.map((role) => ({ value: role, label: roleLabels[role] 
 
 const initialDraft: PostUserParams = { name: '', username: '', role: 'operator', password: '' };
 
-interface Props {
-  onClose: () => void;
+function getErrorMessage(error: unknown) {
+  if (!isAxiosError(error)) return '사용자를 추가하지 못했어요. 다시 시도해 주세요.';
+  if (!error.response) return '서버에 연결할 수 없어요. 연결 상태를 확인해 주세요.';
+  const detail = error.response.data?.detail;
+  return typeof detail === 'string' ? detail : '입력한 정보를 다시 확인해 주세요.';
 }
 
-export function AddUserModal({ onClose }: Props) {
+interface Props {
+  onClose: () => void;
+  onAdd: (id: number) => void;
+}
+
+export function AddUserModal({ onClose, onAdd }: Props) {
   const formId = useId();
   const [draft, setDraft] = useState(initialDraft);
+  const [errorMessage, setErrorMessage] = useState('');
+  const createUser = useMutation(userMutation.create());
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // TODO: 사용자 추가 API 연결
+    setErrorMessage('');
+    try {
+      const user = await createUser.mutateAsync(draft);
+      onAdd(user.id);
+      onClose();
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    }
   };
 
   return (
@@ -35,7 +55,7 @@ export function AddUserModal({ onClose }: Props) {
       footer={
         <>
           <Button onClick={onClose}>취소</Button>
-          <Button variant="primary" type="submit" form={formId}>
+          <Button variant="primary" type="submit" form={formId} disabled={createUser.isPending}>
             추가
           </Button>
         </>
@@ -90,6 +110,7 @@ export function AddUserModal({ onClose }: Props) {
         <Help>
           첫 로그인 때 비밀번호를 바꾸도록 안내합니다. 호기 권한은 추가 후 상세에서 지정합니다.
         </Help>
+        {errorMessage && <ErrorMessage role="alert">{errorMessage}</ErrorMessage>}
       </Form>
     </Modal>
   );
@@ -129,4 +150,9 @@ const Help = styled.p`
   margin: 0;
   ${typography.caption};
   color: ${colors.text.secondary};
+`;
+const ErrorMessage = styled.p`
+  margin: 0;
+  ${typography.caption};
+  color: ${colors.error.fg};
 `;

@@ -41,6 +41,10 @@ export function fetchUser({ id }: FetchUserParams) {
   return apiClient.get<UserDetail>(`/users/${id}`).then((res) => res.data);
 }
 
+export function postUser(params: PostUserParams) {
+  return apiClient.post<UserDetail>('/users', params).then((res) => res.data);
+}
+
 // TODO: 백엔드 호기별 권한 API가 아직 없어 가정한 모양. API 확정 시 맞춰 수정
 export interface RobotPermission {
   robot_id: string;

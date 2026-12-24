@@ -57,7 +57,7 @@ export function UserListCard({ users, selectedId, onSelect }: Props) {
       <Filters label="사용자 구분" value={filter} options={filterOptions} onChange={setFilter} />
       <UserTable users={visibleUsers} selectedId={selectedId} onSelect={onSelect} />
       {/* 열 때마다 입력값이 비어 있도록 닫히면 모달을 없앰 */}
-      {adding && <AddUserModal onClose={() => setAdding(false)} />}
+      {adding && <AddUserModal onClose={() => setAdding(false)} onAdd={onSelect} />}
     </Root>
   );
 }
