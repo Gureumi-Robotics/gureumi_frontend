@@ -1,5 +1,6 @@
 import type { Role } from '@/domains/Auth/remotes/auth';
-import { getMockPermissions, mockUserDetails, mockUsers } from '@/domains/User/mocks/users';
+import { getMockPermissions } from '@/domains/User/mocks/users';
+import { apiClient } from '@/remotes/apiClient';
 
 // GET /users
 export interface UserListItem {
@@ -32,15 +33,12 @@ export interface FetchUserParams {
   id: number;
 }
 
-// TODO: API 연결 시 apiClient.get<UserListItem[]>('/users')로 바꾸고 mocks 폴더 삭제
 export function fetchUsers() {
-  return Promise.resolve(mockUsers);
+  return apiClient.get<UserListItem[]>('/users').then((res) => res.data);
 }
 
-// TODO: API 연결 시 apiClient.get<UserDetail>(`/users/${id}`)로 바꾸고 mocks 폴더 삭제
 export function fetchUser({ id }: FetchUserParams) {
-  const user = mockUserDetails.find((detail) => detail.id === id);
-  return user ? Promise.resolve(user) : Promise.reject(new Error('사용자를 찾을 수 없습니다.'));
+  return apiClient.get<UserDetail>(`/users/${id}`).then((res) => res.data);
 }
 
 // TODO: 백엔드 호기별 권한 API가 아직 없어 가정한 모양. API 확정 시 맞춰 수정
