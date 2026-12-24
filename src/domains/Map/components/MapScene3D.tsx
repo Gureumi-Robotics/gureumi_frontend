@@ -119,22 +119,13 @@ function ViewControls({ zoomAt }: { zoomAt: (width: number, height: number) => n
 
 export default function MapScene3D({ metadata, svgText }: Props) {
   const { display, resolution } = metadata;
-  const model = useMemo(() => {
-    try {
-      return buildModel(svgText, resolution);
-    } catch (error) {
-      console.error('3D 지도 모델 생성 실패', error);
-      return null;
-    }
-  }, [svgText, resolution]);
+  const model = useMemo(() => buildModel(svgText, resolution), [svgText, resolution]);
   const planeMatrix = useMemo(() => new Matrix4().set(...toPlaneMatrix(display)), [display]);
-  const wallHeight = model?.wallHeight ?? 0;
+  const { wallHeight } = model;
   const zoomAt = useMemo(
     () => (width: number, height: number) => fitZoom(width, height, display, wallHeight),
     [display, wallHeight],
   );
-
-  if (!model) return <Message role="alert">3D 지도를 표시할 수 없습니다.</Message>;
 
   const distance = Math.hypot(display.width, display.height);
   return (
@@ -152,7 +143,6 @@ export default function MapScene3D({ metadata, svgText }: Props) {
           near: 0.1,
           far: distance * 4,
         }}
-        fallback={<Message role="alert">이 브라우저에서는 3D 지도를 표시할 수 없습니다.</Message>}
         role="img"
         aria-label={`${metadata.map_id} 3D 지도`}
       >
@@ -189,13 +179,6 @@ export default function MapScene3D({ metadata, svgText }: Props) {
     </>
   );
 }
-
-const Message = styled.p`
-  margin: auto;
-  ${typography.bodyMd};
-  color: ${colors.text.secondary};
-  text-align: center;
-`;
 
 const Hint = styled.p`
   position: absolute;
