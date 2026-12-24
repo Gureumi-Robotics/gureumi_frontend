@@ -22,6 +22,7 @@ export interface MapResult {
   metadata: MapMetadata;
   imageSrc: string;
   imageFormat: 'svg' | 'png';
+  svgText?: string;
   warnings: ClientWarningCode[];
 }
 
@@ -53,8 +54,9 @@ async function loadImage(
   if (decoded.naturalWidth !== metadata.width || decoded.naturalHeight !== metadata.height) {
     throw new Error('지도 이미지 크기가 지도 정보와 일치하지 않습니다.');
   }
+  const text = mime === 'image/svg+xml' ? await image.data.text() : undefined;
   signal.throwIfAborted();
-  return src;
+  return { src, text };
 }
 
 async function requestMap(
@@ -70,7 +72,7 @@ async function requestMap(
   const warnings: MapResult['warnings'] = metadata.warnings.map(({ code }) => code);
   if (metadata.svg_url) {
     try {
-      const imageSrc = await loadImage(
+      const svg = await loadImage(
         client,
         metadata.svg_url,
         'image/svg+xml',
@@ -78,7 +80,7 @@ async function requestMap(
         signal,
         pageUrl,
       );
-      return { metadata, imageSrc, imageFormat: 'svg', warnings };
+      return { metadata, imageSrc: svg.src, imageFormat: 'svg', svgText: svg.text, warnings };
     } catch (error) {
       signal.throwIfAborted();
       if (
@@ -90,15 +92,8 @@ async function requestMap(
       warnings.push('SVG_LOAD_FAILED');
     }
   }
-  const imageSrc = await loadImage(
-    client,
-    metadata.image_url,
-    'image/png',
-    metadata,
-    signal,
-    pageUrl,
-  );
-  return { metadata, imageSrc, imageFormat: 'png', warnings };
+  const png = await loadImage(client, metadata.image_url, 'image/png', metadata, signal, pageUrl);
+  return { metadata, imageSrc: png.src, imageFormat: 'png', warnings };
 }
 
 export async function fetchMap(
