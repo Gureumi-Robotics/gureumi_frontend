@@ -56,12 +56,12 @@ const InputBox = styled.div`
   &:has(input:hover:not(:read-only)) {
     background: ${colors.bg.page};
   }
-  &:has(input:focus) {
+  &:has(input:focus:not(:read-only)) {
     border-width: ${strokeWeight[2]}px;
     border-color: ${colors.brand.primary};
     padding: 0 ${space[16] - 1}px;
   }
-  &[data-size='middle']:has(input:focus) {
+  &[data-size='middle']:has(input:focus:not(:read-only)) {
     padding: 0 ${space[12] - 1}px;
   }
   &:has(input:read-only),
@@ -86,8 +86,11 @@ const Field = styled.input`
   &::placeholder {
     color: ${colors.text.disabled};
   }
+  /* 바꿀 수 없는 값이라 커서·입력 커서 숨김, 복사용 선택은 유지 */
   &:read-only {
     color: ${colors.text.secondary};
+    caret-color: transparent;
+    cursor: default;
   }
   &:disabled {
     color: ${colors.text.disabled};
