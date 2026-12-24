@@ -65,7 +65,7 @@ export function AccountForm({ user, value, onChange, isSelf }: Props) {
       </FormField>
       <StatusField>
         <span>계정 상태</span>
-        <FullSegmented
+        <StatusSegmented
           label="계정 상태"
           value={value.status}
           options={statusOptions}
@@ -116,10 +116,14 @@ const StatusField = styled.div`
     color: ${colors.text.secondary};
   }
 `;
-const FullSegmented = styled(Segmented<AccountDraft['status']>)`
+const StatusSegmented = styled(Segmented<AccountDraft['status']>)`
   display: flex;
   gap: ${space[4]}px;
   padding: ${space[4]}px;
+  > label {
+    flex: 1;
+    text-align: center;
+  }
 `;
 const Meta = styled.div`
   display: flex;
