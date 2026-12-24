@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import styled from '@emotion/styled';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import { Button } from '@/components/Button/Button';
 import { Card } from '@/components/Card/Card';
 import { Tag } from '@/components/Tag/Tag';
@@ -8,6 +8,7 @@ import { roleLabels, roleTones } from '@/domains/Auth/constants/role';
 import { authQuery } from '@/domains/Auth/hooks/authQuery';
 import { AccountForm, type AccountDraft } from '@/domains/User/components/AccountForm';
 import { RobotPermissionSection } from '@/domains/User/components/RobotPermissionSection';
+import { userMutation } from '@/domains/User/hooks/userMutation';
 import { userQuery } from '@/domains/User/hooks/userQuery';
 import type { UserDetail } from '@/domains/User/remotes/users';
 import { accountStatuses, getAccountStatus } from '@/domains/User/utils/accountStatus';
@@ -28,6 +29,10 @@ export function UserDetailCard({ userId }: Props) {
   const originalAccount = toAccountDraft(user);
   const [account, setAccount] = useState(originalAccount);
   const [permissionDraft, setPermissionDraft] = useState(permissions);
+  const updateUser = useMutation(userMutation.update());
+  const lockUser = useMutation(userMutation.lock());
+  const unlockUser = useMutation(userMutation.unlock());
+  const saving = updateUser.isPending || lockUser.isPending || unlockUser.isPending;
 
   const accountChangeCount = accountFields.filter(
     (field) => account[field] !== originalAccount[field],
@@ -41,6 +46,28 @@ export function UserDetailCard({ userId }: Props) {
   const cancelChanges = () => {
     setAccount(originalAccount);
     setPermissionDraft(permissions);
+  };
+
+  // 이름·역할은 PATCH 한 번, 계정 상태는 잠금·해제 요청으로 바뀐 것만 보냄
+  // TODO: 호기별 권한 API 연결 시 권한 저장 추가
+  const saveChanges = async () => {
+    const nameChanged = account.name !== originalAccount.name;
+    const roleChanged = account.role !== originalAccount.role;
+    try {
+      if (nameChanged || roleChanged) {
+        await updateUser.mutateAsync({
+          id: user.id,
+          ...(nameChanged && { name: account.name }),
+          ...(roleChanged && { role: account.role }),
+        });
+      }
+      if (account.status !== originalAccount.status) {
+        const changeStatus = account.status === 'locked' ? lockUser : unlockUser;
+        await changeStatus.mutateAsync({ id: user.id });
+      }
+    } catch {
+      // TODO: 저장 실패 메시지
+    }
   };
 
   const status = accountStatuses[getAccountStatus(user)];
@@ -88,11 +115,10 @@ export function UserDetailCard({ userId }: Props) {
             저장하면 즉시 반영 · 접속 중인 사용자는 다음 화면 갱신 때 적용 · 사용자 활동 로그에 기록
           </p>
         </SaveSummary>
-        <Button disabled={changeCount === 0} onClick={cancelChanges}>
+        <Button disabled={changeCount === 0 || saving} onClick={cancelChanges}>
           변경 취소
         </Button>
-        {/* TODO: 저장 API 연결 및 성공·실패 메시지 */}
-        <Button variant="primary" disabled={changeCount === 0}>
+        <Button variant="primary" disabled={changeCount === 0 || saving} onClick={saveChanges}>
           저장
         </Button>
       </SaveBar>

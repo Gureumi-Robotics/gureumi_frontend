@@ -45,6 +45,30 @@ export function postUser(params: PostUserParams) {
   return apiClient.post<UserDetail>('/users', params).then((res) => res.data);
 }
 
+// 백엔드 PATCH /users/{id}
+export interface UpdateUserParams {
+  id: number;
+  name?: string;
+  role?: Role;
+}
+
+export function updateUser({ id, ...body }: UpdateUserParams) {
+  return apiClient.patch<UserDetail>(`/users/${id}`, body).then((res) => res.data);
+}
+
+// 잠금·해제 공통
+export interface PostUserStatusParams {
+  id: number;
+}
+
+export function postUserLock({ id }: PostUserStatusParams) {
+  return apiClient.post<UserDetail>(`/users/${id}/lock`).then((res) => res.data);
+}
+
+export function postUserUnlock({ id }: PostUserStatusParams) {
+  return apiClient.post<UserDetail>(`/users/${id}/unlock`).then((res) => res.data);
+}
+
 // TODO: 백엔드 호기별 권한 API가 아직 없어 가정한 모양. API 확정 시 맞춰 수정
 export interface RobotPermission {
   robot_id: string;
