@@ -67,7 +67,14 @@ export function UserTable({ users, selectedId, onSelect }: Props) {
                 </Tooltip>
               </HeaderWithHelp>
             </th>
-            <th>상태</th>
+            <th data-help>
+              <HeaderWithHelp>
+                상태
+                <Tooltip label="상태 안내" trigger={<Icon name="info" size={HELP_ICON_SIZE} />}>
+                  <StatusGuide>잠김: 로그인 5회 실패 시 자동 잠금 · 해제는 관리자만</StatusGuide>
+                </Tooltip>
+              </HeaderWithHelp>
+            </th>
             <th>마지막 로그인</th>
           </tr>
         </thead>
@@ -273,6 +280,11 @@ const RoleGuide = styled.dl`
     color: ${colors.text.secondary};
     font-weight: ${fontWeight.regular};
   }
+`;
+const StatusGuide = styled.p`
+  margin: 0;
+  color: ${colors.text.secondary};
+  font-weight: ${fontWeight.regular};
 `;
 const RoleGuideNote = styled.p`
   margin: ${space[12]}px 0 0;
