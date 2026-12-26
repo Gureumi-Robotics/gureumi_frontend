@@ -5,8 +5,8 @@ import { isAxiosError } from 'axios';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/Button/Button';
 import { Checkbox } from '@/components/Checkbox/Checkbox';
-import { Icon } from '@/components/Icon/Icon';
 import { LAYOUT_MAX_WIDTH, LAYOUT_MIN_WIDTH } from '@/components/Layout/AppLayout';
+import { PasswordField } from '@/components/PasswordField/PasswordField';
 import { TextField } from '@/components/TextField/TextField';
 import { authKeys } from '@/domains/Auth/hooks/authQuery';
 import { postLogin } from '@/domains/Auth/remotes/auth';
@@ -23,7 +23,6 @@ export function LoginPage() {
   const [rememberId, setRememberId] = useState(
     () => localStorage.getItem(REMEMBERED_USERNAME_KEY) !== null,
   );
-  const [showPassword, setShowPassword] = useState(false);
   const [usernameError, setUsernameError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [formError, setFormError] = useState('');
@@ -61,9 +60,13 @@ export function LoginPage() {
     } catch (error) {
       if (isAxiosError(error) && error.response) {
         if (error.response.status === 401) {
-          setFormError('아이디 또는 비밀번호가 올바르지 않습니다. 입력한 정보를 다시 확인해 주세요.');
+          setFormError(
+            '아이디 또는 비밀번호가 올바르지 않습니다. 입력한 정보를 다시 확인해 주세요.',
+          );
         } else if (error.response.status === 403) {
-          setFormError('로그인 시도 횟수 초과로 계정이 잠금되었습니다. 하단 관리자 문의를 통해 잠금을 해제해 주세요.');
+          setFormError(
+            '로그인 시도 횟수 초과로 계정이 잠금되었습니다. 하단 관리자 문의를 통해 잠금을 해제해 주세요.',
+          );
         } else {
           const detail = error.response.data?.detail;
           setFormError(typeof detail === 'string' ? detail : '로그인에 실패했습니다.');
@@ -93,23 +96,13 @@ export function LoginPage() {
               onChange={(event) => setUsername(event.target.value)}
               error={usernameError || Boolean(formError)}
             />
-            <TextField
+            <PasswordField
               name="password"
-              type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               placeholder="비밀번호"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               error={passwordError || Boolean(formError)}
-              trailingIcon={
-                <PasswordToggle
-                  type="button"
-                  aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
-                  onClick={() => setShowPassword((prev) => !prev)}
-                >
-                  <Icon name={showPassword ? 'eye' : 'eyeOff'} />
-                </PasswordToggle>
-              }
             />
             {formError && <FormMessage role="alert">{formError}</FormMessage>}
             <RememberRow>
@@ -191,16 +184,6 @@ const Subtitle = styled.p`
 const InputGroup = styled.div`
   display: grid;
   gap: ${space[16]}px;
-`;
-
-const PasswordToggle = styled.button`
-  display: flex;
-  flex-shrink: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: ${colors.text.secondary};
-  cursor: pointer;
 `;
 
 const RememberRow = styled.label`

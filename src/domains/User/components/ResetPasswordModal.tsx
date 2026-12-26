@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/Button/Button';
 import { FormField } from '@/components/FormField/FormField';
 import { Modal } from '@/components/Modal/Modal';
-import { TextField } from '@/components/TextField/TextField';
+import { PasswordField } from '@/components/PasswordField/PasswordField';
 import { userMutation } from '@/domains/User/hooks/userMutation';
 import type { UserDetail } from '@/domains/User/remotes/users';
 import { getErrorMessage } from '@/remotes/getErrorMessage';
@@ -50,10 +50,9 @@ export function ResetPasswordModal({ user, onClose }: Props) {
     >
       <Form id={formId} onSubmit={handleSubmit}>
         <FormField label="임시 비밀번호">
-          <TextField
+          <PasswordField
             size="middle"
             required
-            type="password"
             autoComplete="new-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
