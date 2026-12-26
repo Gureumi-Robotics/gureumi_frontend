@@ -7,6 +7,8 @@ import { Tag } from '@/components/Tag/Tag';
 import { roleLabels, roleTones } from '@/domains/Auth/constants/role';
 import { authQuery } from '@/domains/Auth/hooks/authQuery';
 import { AccountForm, type AccountDraft } from '@/domains/User/components/AccountForm';
+import { LockedAccountNotice } from '@/domains/User/components/LockedAccountNotice';
+import { ResetPasswordModal } from '@/domains/User/components/ResetPasswordModal';
 import { RobotPermissionSection } from '@/domains/User/components/RobotPermissionSection';
 import { userMutation } from '@/domains/User/hooks/userMutation';
 import { userQuery } from '@/domains/User/hooks/userQuery';
@@ -14,6 +16,7 @@ import type { RobotPermission, UserDetail } from '@/domains/User/remotes/users';
 import { accountStatuses, getAccountStatus } from '@/domains/User/utils/accountStatus';
 import { formatDateTime } from '@/domains/User/utils/date';
 import { describePermissionChange } from '@/domains/User/utils/permission';
+import { getErrorMessage } from '@/remotes/getErrorMessage';
 import { colors, fontWeight, radius, space, strokeWeight, typography } from '@/styles/tokens';
 
 const AVATAR_SIZE = 48;
@@ -34,6 +37,9 @@ export function UserDetailCard({ userId }: Props) {
   const unlockUser = useMutation(userMutation.unlock());
   const saving = updateUser.isPending || lockUser.isPending || unlockUser.isPending;
   const [saveResult, setSaveResult] = useState<SaveResult | null>(null);
+  const [unlockWithReset, setUnlockWithReset] = useState(false);
+  const [resettingForUnlock, setResettingForUnlock] = useState(false);
+  const [unlockError, setUnlockError] = useState('');
 
   const accountChangeCount = accountFields.filter(
     (field) => account[field] !== originalAccount[field],
@@ -82,6 +88,22 @@ export function UserDetailCard({ userId }: Props) {
     }
   };
 
+  const markUnlocked = () => setAccount((prev) => ({ ...prev, status: 'active' }));
+
+  const unlockAccount = async () => {
+    setUnlockError('');
+    if (unlockWithReset) {
+      setResettingForUnlock(true);
+      return;
+    }
+    try {
+      await unlockUser.mutateAsync({ id: user.id });
+      markUnlocked();
+    } catch (error) {
+      setUnlockError(getErrorMessage(error, '잠금을 해제하지 못했어요. 다시 시도해 주세요.'));
+    }
+  };
+
   const status = accountStatuses[getAccountStatus(user)];
   const lastLogin = user.last_login_at
     ? `마지막 로그인 ${formatDateTime(user.last_login_at)}`
@@ -101,7 +123,29 @@ export function UserDetailCard({ userId }: Props) {
             {user.username} · {lastLogin}
           </p>
         </Summary>
+        {user.locked_at !== null && (
+          <Button variant="primary" disabled={saving} onClick={unlockAccount}>
+            잠금 해제
+          </Button>
+        )}
       </Header>
+      {user.locked_at !== null && (
+        <LockedAccountNotice
+          reason={user.locked_reason}
+          lockedAt={user.locked_at}
+          resetPassword={unlockWithReset}
+          onResetPasswordChange={setUnlockWithReset}
+          error={unlockError}
+        />
+      )}
+      {resettingForUnlock && (
+        <ResetPasswordModal
+          user={user}
+          unlock
+          onSuccess={markUnlocked}
+          onClose={() => setResettingForUnlock(false)}
+        />
+      )}
       <Body>
         <AccountForm
           user={user}
