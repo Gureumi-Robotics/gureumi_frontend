@@ -1,6 +1,12 @@
 import { mutationOptions } from '@tanstack/react-query';
 import { userKeys } from '@/domains/User/hooks/userQuery';
-import { postUser, postUserLock, postUserUnlock, updateUser } from '@/domains/User/remotes/users';
+import {
+  postPasswordReset,
+  postUser,
+  postUserLock,
+  postUserUnlock,
+  updateUser,
+} from '@/domains/User/remotes/users';
 
 export const userMutation = {
   create: () =>
@@ -27,5 +33,11 @@ export const userMutation = {
       mutationFn: postUserUnlock,
       onSuccess: (_user, _params, _result, { client }) =>
         client.invalidateQueries({ queryKey: userKeys.all }),
+    }),
+  resetPassword: () =>
+    mutationOptions({
+      mutationFn: postPasswordReset,
+      onSuccess: (_user, params, _result, { client }) =>
+        client.invalidateQueries({ queryKey: userKeys.detail(params.id) }),
     }),
 };
