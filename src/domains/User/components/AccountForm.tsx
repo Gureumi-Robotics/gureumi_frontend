@@ -75,6 +75,7 @@ export function AccountForm({ user, value, onChange, isSelf }: Props) {
           onChange={(status) => onChange({ ...value, status })}
         />
       </StatusField>
+      {isSelf && <SelfNote>본인 계정의 역할 변경 · 잠금은 할 수 없어요</SelfNote>}
       <Meta>
         <p>
           생성 {formatDate(user.created_at)}
@@ -133,6 +134,11 @@ const StatusSegmented = styled(Segmented<AccountDraft['status']>)`
     flex: 1;
     text-align: center;
   }
+`;
+const SelfNote = styled.p`
+  margin: 0;
+  ${typography.caption};
+  color: ${colors.text.secondary};
 `;
 const Meta = styled.div`
   display: flex;

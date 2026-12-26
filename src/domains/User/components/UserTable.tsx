@@ -1,8 +1,10 @@
 import styled from '@emotion/styled';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Icon } from '@/components/Icon/Icon';
 import { Tag } from '@/components/Tag/Tag';
 import { Tooltip } from '@/components/Tooltip/Tooltip';
 import { roleLabels, roleTones } from '@/domains/Auth/constants/role';
+import { authQuery } from '@/domains/Auth/hooks/authQuery';
 import { roles, type Role } from '@/domains/Auth/remotes/auth';
 import type { UserListItem } from '@/domains/User/remotes/users';
 import { accountStatuses, getAccountStatus } from '@/domains/User/utils/accountStatus';
@@ -37,6 +39,8 @@ interface Props {
 }
 
 export function UserTable({ users, selectedId, onSelect }: Props) {
+  const { data: me } = useSuspenseQuery(authQuery.me());
+
   return (
     <Root>
       <Table>
@@ -95,7 +99,10 @@ export function UserTable({ users, selectedId, onSelect }: Props) {
               >
                 <td>
                   <NameButton type="button" aria-current={selected || undefined}>
-                    <strong>{user.name}</strong>
+                    <strong>
+                      {user.name}
+                      {user.id === me?.id && ' (나)'}
+                    </strong>
                     <span>{user.username}</span>
                   </NameButton>
                 </td>
