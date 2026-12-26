@@ -10,11 +10,11 @@ import { AccountForm, type AccountDraft } from '@/domains/User/components/Accoun
 import { RobotPermissionSection } from '@/domains/User/components/RobotPermissionSection';
 import { userMutation } from '@/domains/User/hooks/userMutation';
 import { userQuery } from '@/domains/User/hooks/userQuery';
-import type { UserDetail } from '@/domains/User/remotes/users';
+import type { RobotPermission, UserDetail } from '@/domains/User/remotes/users';
 import { accountStatuses, getAccountStatus } from '@/domains/User/utils/accountStatus';
 import { formatDateTime } from '@/domains/User/utils/date';
 import { describePermissionChange } from '@/domains/User/utils/permission';
-import { colors, fontWeight, space, strokeWeight, typography } from '@/styles/tokens';
+import { colors, fontWeight, radius, space, strokeWeight, typography } from '@/styles/tokens';
 
 const AVATAR_SIZE = 48;
 
@@ -33,6 +33,7 @@ export function UserDetailCard({ userId }: Props) {
   const lockUser = useMutation(userMutation.lock());
   const unlockUser = useMutation(userMutation.unlock());
   const saving = updateUser.isPending || lockUser.isPending || unlockUser.isPending;
+  const [saveResult, setSaveResult] = useState<SaveResult | null>(null);
 
   const accountChangeCount = accountFields.filter(
     (field) => account[field] !== originalAccount[field],
@@ -43,9 +44,18 @@ export function UserDetailCard({ userId }: Props) {
   const permissionChangeCount = permissionChanges.filter((change) => change !== null).length;
   const changeCount = accountChangeCount + permissionChangeCount;
 
+  const changeAccount = (value: AccountDraft) => {
+    setAccount(value);
+    setSaveResult(null);
+  };
+  const changePermissions = (value: RobotPermission[]) => {
+    setPermissionDraft(value);
+    setSaveResult(null);
+  };
   const cancelChanges = () => {
     setAccount(originalAccount);
     setPermissionDraft(permissions);
+    setSaveResult(null);
   };
 
   // 이름·역할은 PATCH 한 번, 계정 상태는 잠금·해제 요청으로 바뀐 것만 보냄
@@ -53,6 +63,7 @@ export function UserDetailCard({ userId }: Props) {
   const saveChanges = async () => {
     const nameChanged = account.name !== originalAccount.name;
     const roleChanged = account.role !== originalAccount.role;
+    setSaveResult(null);
     try {
       if (nameChanged || roleChanged) {
         await updateUser.mutateAsync({
@@ -65,8 +76,9 @@ export function UserDetailCard({ userId }: Props) {
         const changeStatus = account.status === 'locked' ? lockUser : unlockUser;
         await changeStatus.mutateAsync({ id: user.id });
       }
+      setSaveResult({ status: 'success', name: account.name, count: accountChangeCount });
     } catch {
-      // TODO: 저장 실패 메시지
+      setSaveResult({ status: 'error' });
     }
   };
 
@@ -94,39 +106,59 @@ export function UserDetailCard({ userId }: Props) {
         <AccountForm
           user={user}
           value={account}
-          onChange={setAccount}
+          onChange={changeAccount}
           isSelf={me?.id === user.id}
         />
         <RobotPermissionSection
           value={permissionDraft}
           changes={permissionChanges}
           changeCount={permissionChangeCount}
-          onChange={setPermissionDraft}
+          onChange={changePermissions}
         />
       </Body>
       <SaveBar>
-        <SaveSummary>
-          {changeCount > 0 ? (
-            <strong>저장하지 않은 변경 {changeCount}건</strong>
-          ) : (
-            <span>변경 사항 없음</span>
-          )}
-          <p>
-            저장하면 즉시 반영 · 접속 중인 사용자는 다음 화면 갱신 때 적용 · 사용자 활동 로그에 기록
-          </p>
-        </SaveSummary>
-        <Button disabled={changeCount === 0 || saving} onClick={cancelChanges}>
-          변경 취소
-        </Button>
-        <Button variant="primary" disabled={changeCount === 0 || saving} onClick={saveChanges}>
-          저장
-        </Button>
+        {saveResult?.status === 'success' && (
+          <SaveMessage role="status" data-tone="success">
+            <p>
+              {saveResult.name}의 변경 {saveResult.count}건을 저장했어요 · 다음 화면 갱신 때 적용
+            </p>
+          </SaveMessage>
+        )}
+        {saveResult?.status === 'error' && (
+          <SaveMessage role="alert" data-tone="error">
+            <p>저장하지 못했어요 · 변경 내용은 그대로 남아 있어요</p>
+            <Button size="small" disabled={saving} onClick={saveChanges}>
+              다시 시도
+            </Button>
+          </SaveMessage>
+        )}
+        <SaveRow>
+          <SaveSummary>
+            {changeCount > 0 ? (
+              <strong>저장하지 않은 변경 {changeCount}건</strong>
+            ) : (
+              <span>변경 사항 없음</span>
+            )}
+            <p>
+              저장하면 즉시 반영 · 접속 중인 사용자는 다음 화면 갱신 때 적용 · 사용자 활동 로그에
+              기록
+            </p>
+          </SaveSummary>
+          <Button disabled={changeCount === 0 || saving} onClick={cancelChanges}>
+            변경 취소
+          </Button>
+          <Button variant="primary" disabled={changeCount === 0 || saving} onClick={saveChanges}>
+            저장
+          </Button>
+        </SaveRow>
       </SaveBar>
     </Root>
   );
 }
 
 const accountFields = ['name', 'role', 'status'] as const;
+
+type SaveResult = { status: 'success'; name: string; count: number } | { status: 'error' };
 
 function toAccountDraft(user: UserDetail): AccountDraft {
   return {
@@ -190,12 +222,42 @@ const SaveBar = styled.footer`
   position: sticky;
   bottom: 0;
   display: flex;
-  align-items: center;
-  gap: ${space[8]}px;
+  flex-direction: column;
+  gap: ${space[12]}px;
   margin-bottom: -${space[24]}px;
   padding: ${space[16]}px 0 ${space[24]}px;
   border-top: ${strokeWeight[1]}px solid ${colors.border};
   background: ${colors.bg.surface};
+`;
+const SaveMessage = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${space[8]}px;
+  padding: ${space[12]}px;
+  border: ${strokeWeight[1]}px solid;
+  border-radius: ${radius.md}px;
+  p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    ${typography.caption};
+    font-weight: ${fontWeight.medium};
+  }
+  &[data-tone='success'] {
+    border-color: ${colors.success.border};
+    background: ${colors.success.bg};
+    color: ${colors.success.fg};
+  }
+  &[data-tone='error'] {
+    border-color: ${colors.error.border};
+    background: ${colors.error.bg};
+    color: ${colors.error.fg};
+  }
+`;
+const SaveRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${space[8]}px;
 `;
 const SaveSummary = styled.div`
   flex: 1;
