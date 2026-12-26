@@ -69,6 +69,17 @@ export function postUserUnlock({ id }: PostUserStatusParams) {
   return apiClient.post<UserDetail>(`/users/${id}/unlock`).then((res) => res.data);
 }
 
+export interface PostPasswordResetParams {
+  id: number;
+  password: string;
+}
+
+export function postPasswordReset({ id, password }: PostPasswordResetParams) {
+  return apiClient
+    .post<UserDetail>(`/users/${id}/password-reset`, { password })
+    .then((res) => res.data);
+}
+
 // TODO: 백엔드 호기별 권한 API가 아직 없어 가정한 모양. API 확정 시 맞춰 수정
 export interface RobotPermission {
   robot_id: string;
