@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import styled from '@emotion/styled';
 import { Button } from '@/components/Button/Button';
 import { FormField } from '@/components/FormField/FormField';
@@ -8,6 +8,7 @@ import { Select } from '@/components/Select/Select';
 import { TextField } from '@/components/TextField/TextField';
 import { roleLabels } from '@/domains/Auth/constants/role';
 import { roles, type Role } from '@/domains/Auth/remotes/auth';
+import { ResetPasswordModal } from '@/domains/User/components/ResetPasswordModal';
 import type { UserDetail } from '@/domains/User/remotes/users';
 import { formatDate } from '@/domains/User/utils/date';
 import { colors, fontWeight, space, typography } from '@/styles/tokens';
@@ -35,6 +36,7 @@ interface Props {
 
 export function AccountForm({ user, value, onChange, isSelf }: Props) {
   const titleId = useId();
+  const [resetting, setResetting] = useState(false);
   const createdBy = user.created_by_name ? ` · ${user.created_by_name}` : '';
 
   return (
@@ -73,6 +75,7 @@ export function AccountForm({ user, value, onChange, isSelf }: Props) {
           onChange={(status) => onChange({ ...value, status })}
         />
       </StatusField>
+      {isSelf && <SelfNote>본인 계정의 역할 변경 · 잠금은 할 수 없어요</SelfNote>}
       <Meta>
         <p>
           생성 {formatDate(user.created_at)}
@@ -83,10 +86,17 @@ export function AccountForm({ user, value, onChange, isSelf }: Props) {
             ? '첫 로그인 때 비밀번호 변경 필요'
             : '첫 로그인 후 비밀번호 변경 완료'}
         </p>
-        <ResetPasswordButton variant="link" size="small">
+        <ResetPasswordButton
+          variant="link"
+          size="small"
+          disabled={isSelf}
+          onClick={() => setResetting(true)}
+        >
           비밀번호 초기화
         </ResetPasswordButton>
       </Meta>
+      {/* 열 때마다 입력값이 비어 있도록 닫히면 모달을 없앰 */}
+      {resetting && <ResetPasswordModal user={user} onClose={() => setResetting(false)} />}
     </Root>
   );
 }
@@ -125,6 +135,11 @@ const StatusSegmented = styled(Segmented<AccountDraft['status']>)`
     text-align: center;
   }
 `;
+const SelfNote = styled.p`
+  margin: 0;
+  ${typography.caption};
+  color: ${colors.text.secondary};
+`;
 const Meta = styled.div`
   display: flex;
   flex-direction: column;
@@ -142,6 +157,8 @@ const ResetPasswordButton = styled(Button)`
   && {
     height: auto;
     ${typography.caption};
+  }
+  &&:not(:disabled) {
     color: ${colors.error.fg};
   }
 `;
