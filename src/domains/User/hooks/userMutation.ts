@@ -1,4 +1,5 @@
 import { mutationOptions } from '@tanstack/react-query';
+import { authQuery } from '@/domains/Auth/hooks/authQuery';
 import { userKeys } from '@/domains/User/hooks/userQuery';
 import {
   postPasswordReset,
@@ -19,8 +20,12 @@ export const userMutation = {
   update: () =>
     mutationOptions({
       mutationFn: updateUser,
-      onSuccess: (_user, _params, _result, { client }) =>
-        client.invalidateQueries({ queryKey: userKeys.all }),
+      onSuccess: (user, _params, _result, { client }) => {
+        client.setQueryData(authQuery.me().queryKey, (me) =>
+          me?.id === user.id ? { ...me, name: user.name } : me,
+        );
+        return client.invalidateQueries({ queryKey: userKeys.all });
+      },
     }),
   lock: () =>
     mutationOptions({
