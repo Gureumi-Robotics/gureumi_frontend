@@ -47,6 +47,7 @@ export function AccountForm({ user, value, onChange, isSelf }: Props) {
           size="middle"
           value={value.name}
           onChange={(event) => onChange({ ...value, name: event.target.value })}
+          error={value.name.trim() === '' && '이름을 입력해 주세요.'}
         />
       </FormField>
       <FormField label="아이디">
