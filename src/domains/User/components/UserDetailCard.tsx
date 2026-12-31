@@ -41,8 +41,10 @@ export function UserDetailCard({ userId }: Props) {
   const [resettingForUnlock, setResettingForUnlock] = useState(false);
   const [unlockError, setUnlockError] = useState('');
 
+  const trimmedName = account.name.trim();
+  const accountDraft = { ...account, name: trimmedName };
   const accountChangeCount = accountFields.filter(
-    (field) => account[field] !== originalAccount[field],
+    (field) => accountDraft[field] !== originalAccount[field],
   ).length;
   const permissionChanges = permissionDraft.map((permission, index) =>
     describePermissionChange(permissions[index], permission),
@@ -67,14 +69,14 @@ export function UserDetailCard({ userId }: Props) {
   // 이름·역할은 PATCH 한 번, 계정 상태는 잠금·해제 요청으로 바뀐 것만 보냄
   // TODO: 호기별 권한 API 연결 시 권한 저장 추가
   const saveChanges = async () => {
-    const nameChanged = account.name !== originalAccount.name;
+    const nameChanged = trimmedName !== originalAccount.name;
     const roleChanged = account.role !== originalAccount.role;
     setSaveResult(null);
     try {
       if (nameChanged || roleChanged) {
         await updateUser.mutateAsync({
           id: user.id,
-          ...(nameChanged && { name: account.name }),
+          ...(nameChanged && { name: trimmedName }),
           ...(roleChanged && { role: account.role }),
         });
       }
@@ -82,7 +84,7 @@ export function UserDetailCard({ userId }: Props) {
         const changeStatus = account.status === 'locked' ? lockUser : unlockUser;
         await changeStatus.mutateAsync({ id: user.id });
       }
-      setSaveResult({ status: 'success', name: account.name, count: accountChangeCount });
+      setSaveResult({ status: 'success', name: trimmedName, count: accountChangeCount });
     } catch {
       setSaveResult({ status: 'error' });
     }
@@ -191,7 +193,11 @@ export function UserDetailCard({ userId }: Props) {
           <Button disabled={changeCount === 0 || saving} onClick={cancelChanges}>
             변경 취소
           </Button>
-          <Button variant="primary" disabled={changeCount === 0 || saving} onClick={saveChanges}>
+          <Button
+            variant="primary"
+            disabled={changeCount === 0 || trimmedName === '' || saving}
+            onClick={saveChanges}
+          >
             저장
           </Button>
         </SaveRow>
